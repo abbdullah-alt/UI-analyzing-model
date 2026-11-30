@@ -645,16 +645,43 @@ Strictly adhere to the output JSON schema.
                 )
             )
 
-        response = client.models.generate_content(
-            model="gemini-2.5-flash",
-            contents=contents,
-            config=types.GenerateContentConfig(
-                system_instruction=system_instruction,
-                response_mime_type="application/json",
-                response_schema=UIAuditResponse,
-                temperature=0.7
-            )
-        )
+        # Build clean JSON schema compatible with Gemini Developer API
+        raw_schema = UIAuditResponse.model_json_schema()
+        def clean_schema_dict(d):
+            if isinstance(d, dict):
+                d.pop("additionalProperties", None)
+                for v in list(d.values()):
+                    clean_schema_dict(v)
+            elif isinstance(d, list):
+                for item in d:
+                    clean_schema_dict(item)
+
+        clean_schema_dict(raw_schema)
+
+        # Attempt primary fast model with automatic fallback
+        model_candidates = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash"]
+        response = None
+
+        for model_name in model_candidates:
+            try:
+                response = client.models.generate_content(
+                    model=model_name,
+                    contents=contents,
+                    config=types.GenerateContentConfig(
+                        system_instruction=system_instruction,
+                        response_mime_type="application/json",
+                        response_schema=raw_schema,
+                        temperature=0.7
+                    )
+                )
+                if response and response.text:
+                    print(f"Successfully generated audit with live AI model: {model_name}")
+                    break
+            except Exception as err:
+                print(f"Model {model_name} failed: {err}. Trying fallback...")
+
+        if not response or not response.text:
+            raise RuntimeError("All Gemini models failed to generate content.")
 
         return UIAuditResponse.model_validate_json(response.text)
 
