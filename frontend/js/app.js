@@ -444,7 +444,7 @@ function renderFilteredCritiques() {
 
       const snippetBlock = item.code_snippet
         ? `<div class="mb-3 code-snippet-box">
-             <div class="small text-secondary mb-1" style="font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.5px;">Offending Code Snippet:</div>
+             <div class="small snippet-header-label mb-1" style="font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.5px;">Offending Code Snippet:</div>
              <code>${$('<div>').text(item.code_snippet).html()}</code>
            </div>`
         : "";
@@ -558,32 +558,62 @@ function loadAuditHistory() {
   $("#history-badge").text(history.length);
 
   if (history.length === 0) {
-    container.html('<p class="text-secondary small text-center my-4">No audits saved yet. Run your first audit to see it here!</p>');
+    container.html(`
+      <div class="text-center my-5 py-4">
+        <i class="bi bi-clock-history fs-1 text-secondary opacity-50 d-block mb-3"></i>
+        <h6 class="text-light fw-bold mb-1">No Audit History</h6>
+        <p class="text-secondary small mb-0">Run an audit to view and restore past redesigns here.</p>
+      </div>
+    `);
     return;
   }
 
   container.empty();
   history.forEach(item => {
     const scoreColor = item.overallScore >= 75 ? "text-success" : item.overallScore >= 45 ? "text-warning" : "text-danger";
+    const badgeBg = item.overallScore >= 75 ? "bg-success" : item.overallScore >= 45 ? "bg-warning text-dark" : "bg-danger";
+
     const entry = $(`
-      <div class="glass-panel p-3 border-secondary border-opacity-50 history-entry">
-        <div class="d-flex justify-content-between align-items-center mb-1">
-          <span class="badge bg-secondary bg-opacity-50 text-light text-capitalize">${item.tone} Tone</span>
-          <span class="small text-secondary">${item.timestamp}</span>
+      <div class="history-card-detailed">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge ${badgeBg} rounded-pill px-2 py-1 font-monospace fw-bold" style="font-size: 0.72rem;">
+              Score: ${item.overallScore}/100
+            </span>
+            <span class="badge bg-secondary bg-opacity-25 text-light text-capitalize" style="font-size: 0.68rem;">
+              ${item.inputMode || 'HTML'}
+            </span>
+          </div>
+          <span class="small text-secondary font-monospace" style="font-size: 0.72rem;">
+            <i class="bi bi-clock me-1"></i>${item.timestamp}
+          </span>
         </div>
-        <div class="d-flex justify-content-between align-items-center mt-2">
-          <span class="small text-light">Score: <strong class="${scoreColor}">${item.overallScore}/100</strong></span>
-          <button class="btn btn-xs btn-outline-info rounded-pill py-0 px-2" style="font-size: 0.75rem;">Restore</button>
+
+        <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top border-secondary border-opacity-25">
+          <span class="small text-secondary">
+            ${item.data.critiques ? item.data.critiques.length : 0} Flaws Identified
+          </span>
+          <button class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1 font-monospace" style="font-size: 0.75rem;">
+            <i class="bi bi-arrow-counterclockwise me-1"></i>Restore View
+          </button>
         </div>
       </div>
     `);
 
     entry.on("click", function () {
       renderAuditResults(item.data);
-      // Close offcanvas
+      // Close offcanvas drawer
       const offcanvasEl = document.getElementById("historyOffcanvas");
       const instance = bootstrap.Offcanvas.getInstance(offcanvasEl);
       if (instance) instance.hide();
+
+      // Smooth scroll down to studio
+      const studioSection = document.getElementById("studio-section");
+      if (studioSection) {
+        setTimeout(() => {
+          studioSection.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 300);
+      }
     });
 
     container.append(entry);
