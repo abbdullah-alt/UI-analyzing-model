@@ -187,15 +187,76 @@
   color: #0f172a;
 }
 
+[data-bs-theme="light"] .theme-palette-box {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: 0 4px 15px -3px rgba(15, 23, 42, 0.06);
+}
+
 [data-bs-theme="light"] .theme-palette-chip {
-  background: #f1f5f9;
-  border-color: #e2e8f0;
-  color: #475569;
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
 }
 
 [data-bs-theme="light"] .theme-palette-chip:hover {
-  background: #e2e8f0;
-  color: #0f172a;
+  background: #e2e8f0 !important;
+  color: #0f172a !important;
+  border-color: #94a3b8 !important;
+}
+
+[data-bs-theme="light"] .theme-palette-chip.active {
+  background: #ede9fe !important;
+  border-color: #6366f1 !important;
+  color: #4338ca !important;
+  font-weight: 700;
+  box-shadow: 0 0 12px rgba(99, 102, 241, 0.3) !important;
+}
+
+/* Light Mode Flaw Filter Buttons */
+[data-bs-theme="light"] #flaw-filters {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+}
+
+[data-bs-theme="light"] #flaw-filters button {
+  color: #475569 !important;
+  background: transparent !important;
+}
+
+[data-bs-theme="light"] #flaw-filters button:hover {
+  color: #0f172a !important;
+  background: #e2e8f0 !important;
+}
+
+[data-bs-theme="light"] #flaw-filters button.active {
+  background: #4f46e5 !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.35) !important;
+}
+
+/* Light Mode Studio Processing Overlay - Complete Opacity so nothing bleeds through */
+[data-bs-theme="light"] .studio-processing-backdrop {
+  background: rgba(248, 250, 252, 0.98) !important;
+  backdrop-filter: blur(25px) !important;
+}
+
+[data-bs-theme="light"] .processing-content-box {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: 0 25px 60px -12px rgba(15, 23, 42, 0.2), 0 0 35px rgba(99, 102, 241, 0.15) !important;
+}
+
+[data-bs-theme="light"] .processing-content-box .text-light {
+  color: #0f172a !important;
+}
+
+[data-bs-theme="light"] .processing-content-box .text-secondary {
+  color: #64748b !important;
+}
+
+[data-bs-theme="light"] .processing-mini-bar {
+  background: #e2e8f0 !important;
 }
 
 [data-bs-theme="light"] .comparison-wrapper {
