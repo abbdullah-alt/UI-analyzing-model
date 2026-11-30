@@ -1,0 +1,417 @@
+/**
+ * app.js - Frontend orchestration, 1-click presets, API integration, DOM updates & localStorage history
+ */
+
+// 1-Click Demo Presets with deliberately flawed designs
+const PRESETS = {
+  cluttered_form: `<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body { background-color: #ff00ea; font-family: 'Comic Sans MS', cursive; padding: 20px; }
+    .box { background: yellow; border: 5px dashed red; padding: 10px; width: 380px; }
+    h1 { color: blue; font-size: 18px; text-decoration: underline; }
+    label { font-size: 11px; color: green; font-weight: bold; }
+    input { width: 90px; margin: 2px; border: 2px solid brown; background: lightpink; }
+    .btn { background: lime; color: red; font-size: 10px; border: 3px outset orange; cursor: pointer; }
+    marquee { font-size: 14px; color: black; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <marquee>*** SIGN UP NOW FOR FREE PRIZES 2008 ***</marquee>
+    <h1>User Registration</h1>
+    <font color="red">All fields required!</font><br><br>
+    <label>First Name:</label> <input type="text"><br>
+    <label>Last Name:</label> <input type="text"><br>
+    <label>Email Addr:</label> <input type="text"><br>
+    <label>Passwrd:</label> <input type="password"><br><br>
+    <input type="checkbox"> <label>Send spam emails</label><br><br>
+    <button class="btn">CLICK HERE TO SUBMIT</button>
+  </div>
+</body>
+</html>`,
+
+  low_contrast: `<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body { background-color: #ffffff; color: #d0d0d0; font-family: Arial, sans-serif; padding: 40px; }
+    .hero { text-align: center; max-width: 600px; margin: auto; }
+    h1 { color: #e0e0e0; font-size: 32px; font-weight: 200; }
+    p { color: #cccccc; font-size: 14px; line-height: 1.6; }
+    .btn { background-color: #f5f5f5; color: #d5d5d5; border: 1px solid #e8e8e8; padding: 10px 20px; border-radius: 4px; }
+    .footer { font-size: 10px; color: #f0f0f0; margin-top: 50px; }
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <h1>Subtle Modern Cloud Services</h1>
+    <p>We provide ultra minimalist cloud infrastructure for forward-thinking enterprises. Readability is secondary to our aesthetic vision.</p>
+    <button class="btn">Learn More</button>
+    <div class="footer">&copy; 2026 Minimal Corp. All rights reserved.</div>
+  </div>
+</body>
+</html>`,
+
+  broken_navbar: `<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body { margin: 0; font-family: sans-serif; background: #222; color: #fff; }
+    .nav { width: 1400px; background: #333; padding: 15px; white-space: nowrap; overflow-x: visible; }
+    .nav a { color: #aaa; text-decoration: none; margin-right: 30px; font-size: 16px; }
+    .content { padding: 30px; width: 1200px; }
+    .col { float: left; width: 500px; margin-right: 40px; background: #444; padding: 20px; }
+  </style>
+</head>
+<body>
+  <div class="nav">
+    <a href="#" style="font-weight:bold; color:#fff;">CompanyLogo</a>
+    <a href="#">Products & Enterprise Solutions</a>
+    <a href="#">Pricing & Tiers</a>
+    <a href="#">Documentation & Guides</a>
+    <a href="#">Community Forum</a>
+    <a href="#">Career Opportunities (Hiring!)</a>
+    <a href="#">Global Contact</a>
+    <a href="#">Investor Relations</a>
+  </div>
+  <div class="content">
+    <h2>Fixed Width Desktop Nightmare</h2>
+    <div class="col">
+      <h3>Column 1</h3>
+      <p>This layout uses hardcoded fixed pixel widths (1400px) that cause massive horizontal scrollbars on mobile devices.</p>
+    </div>
+    <div class="col">
+      <h3>Column 2</h3>
+      <p>Float-based layouts break responsiveness and collapse without clearfix.</p>
+    </div>
+  </div>
+</body>
+</html>`
+};
+
+const API_BASE_URL = "http://localhost:8000";
+let currentRedesignedHtml = "";
+
+// Initialize on DOM ready
+$(document).ready(function () {
+  loadAuditHistory();
+  setupEventListeners();
+
+  // Load first preset by default
+  applyPreset("cluttered_form");
+});
+
+function setupEventListeners() {
+  // Preset Chips
+  $(".preset-chip").on("click", function () {
+    const presetKey = $(this).data("preset");
+    applyPreset(presetKey);
+  });
+
+  // Image Upload Preview
+  $("#ui-image-input").on("change", function (e) {
+    const file = e.target.files[0];
+    if (file) {
+      const url = URL.createObjectURL(file);
+      $("#image-upload-preview").attr("src", url);
+      $("#image-preview-wrapper").removeClass("d-none");
+    } else {
+      $("#image-preview-wrapper").addClass("d-none");
+    }
+  });
+
+  // Submit Audit Button
+  $("#analyze-btn").on("click", function () {
+    performUIAudit();
+  });
+
+  // Copy Code to Clipboard
+  $("#copy-code-btn").on("click", function () {
+    if (!currentRedesignedHtml) return;
+
+    navigator.clipboard.writeText(currentRedesignedHtml).then(() => {
+      const toastEl = document.getElementById("copyToast");
+      const toast = new bootstrap.Toast(toastEl);
+      toast.show();
+    }).catch(err => {
+      console.error("Clipboard copy failed:", err);
+    });
+  });
+}
+
+function applyPreset(key) {
+  const code = PRESETS[key];
+  if (!code) return;
+
+  // Switch to HTML tab
+  const htmlTab = new bootstrap.Tab(document.getElementById("html-tab"));
+  htmlTab.show();
+
+  $("#ui-html-input").val(code);
+
+  // Update before iframe preview immediately
+  updateBeforePreview(code, null);
+}
+
+function getActiveTone() {
+  return $('input[name="roast-tone"]:checked').val() || "constructive";
+}
+
+function getActiveInputMode() {
+  return $("#html-tab").hasClass("active") ? "html" : "image";
+}
+
+async function performUIAudit() {
+  const tone = getActiveTone();
+  const inputMode = getActiveInputMode();
+  const formData = new FormData();
+  formData.append("tone", tone);
+
+  let rawHtml = null;
+  let imageFile = null;
+
+  if (inputMode === "html") {
+    rawHtml = $("#ui-html-input").val().trim();
+    if (!rawHtml) {
+      alert("Please paste HTML code or choose a demo preset.");
+      return;
+    }
+    formData.append("html_code", rawHtml);
+  } else {
+    const fileInput = document.getElementById("ui-image-input");
+    if (!fileInput.files || fileInput.files.length === 0) {
+      alert("Please select an image file to upload.");
+      return;
+    }
+    imageFile = fileInput.files[0];
+    formData.append("image", imageFile);
+  }
+
+  // Set Loading UI State
+  toggleLoading(true);
+  updateBeforePreview(rawHtml, imageFile);
+
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/analyze-ui`, {
+      method: "POST",
+      body: formData
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.detail || `Server error: ${response.status}`);
+    }
+
+    const data = await response.json();
+    renderAuditResults(data);
+    saveAuditToHistory(tone, inputMode, data);
+
+  } catch (error) {
+    console.error("Audit error:", error);
+    alert(`Could not complete UI audit: ${error.message}\nMake sure the FastAPI backend is running at ${API_BASE_URL}`);
+  } finally {
+    toggleLoading(false);
+  }
+}
+
+function toggleLoading(isLoading) {
+  const btn = $("#analyze-btn");
+  const spinner = $("#btn-spinner");
+  const btnText = $("#btn-text");
+
+  if (isLoading) {
+    btn.prop("disabled", true);
+    spinner.removeClass("d-none");
+    btnText.text("Analyzing & Redesigning...");
+
+    // Render skeleton placeholders in critiques container
+    renderSkeletonCritiques();
+  } else {
+    btn.prop("disabled", false);
+    spinner.addClass("d-none");
+    btnText.html('<i class="bi bi-lightning-charge me-1"></i> Analyze & Redesign UI');
+  }
+}
+
+function renderSkeletonCritiques() {
+  let skeletons = "";
+  for (let i = 0; i < 3; i++) {
+    skeletons += `
+      <div class="glass-panel p-3 border-secondary border-opacity-25">
+        <div class="d-flex justify-content-between mb-2">
+          <span class="skeleton-box" style="width: 80px; height: 18px;"></span>
+          <span class="skeleton-box" style="width: 60px; height: 18px;"></span>
+        </div>
+        <div class="skeleton-box w-100 mb-2" style="height: 14px;"></div>
+        <div class="skeleton-box w-75 mb-3" style="height: 14px;"></div>
+        <div class="skeleton-box w-50" style="height: 12px;"></div>
+      </div>
+    `;
+  }
+  $("#critiques-container").html(skeletons);
+}
+
+function updateBeforePreview(htmlCode, imageFile) {
+  const beforeIframe = document.getElementById("before-iframe");
+  const beforeImage = document.getElementById("before-image");
+
+  if (imageFile) {
+    const url = URL.createObjectURL(imageFile);
+    beforeImage.src = url;
+    $(beforeImage).removeClass("d-none");
+    $(beforeIframe).addClass("d-none");
+  } else if (htmlCode) {
+    beforeIframe.srcdoc = htmlCode;
+    $(beforeIframe).removeClass("d-none");
+    $(beforeImage).addClass("d-none");
+  }
+}
+
+function renderAuditResults(data) {
+  // 1. Overall Score
+  $("#overall-score").text(data.overall_score);
+  const badge = $("#overall-score-badge");
+  badge.removeClass("border-danger border-warning border-success");
+  
+  if (data.overall_score >= 80) {
+    badge.addClass("border-success text-success");
+  } else if (data.overall_score >= 50) {
+    badge.addClass("border-warning text-warning");
+  } else {
+    badge.addClass("border-danger text-danger");
+  }
+
+  // 2. Individual Category Scores & Progress Bars
+  updateProgressBar("contrast", data.scores.contrast || 0);
+  updateProgressBar("hierarchy", data.scores.hierarchy || 0);
+  updateProgressBar("spacing", data.scores.spacing || 0);
+  updateProgressBar("responsiveness", data.scores.responsiveness || 0);
+
+  // 3. Render Critiques
+  const container = $("#critiques-container");
+  container.empty();
+
+  if (data.critiques && data.critiques.length > 0) {
+    data.critiques.forEach(item => {
+      const severityClass = 
+        item.severity === "Critical" ? "border-critical" :
+        item.severity === "Moderate" ? "border-moderate" : "border-polish";
+
+      const badgeBg =
+        item.severity === "Critical" ? "bg-danger" :
+        item.severity === "Moderate" ? "bg-warning text-dark" : "bg-info text-dark";
+
+      const card = $(`
+        <div class="critique-card glass-panel p-3 ${severityClass}">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <span class="small fw-bold text-light">
+              <i class="bi bi-tag-fill me-1 text-primary"></i> ${item.category}
+            </span>
+            <span class="badge ${badgeBg} rounded-pill" style="font-size: 0.7rem;">${item.severity}</span>
+          </div>
+          <p class="text-light small mb-2 fst-italic">"${item.roast}"</p>
+          <div class="p-2 rounded bg-dark bg-opacity-75 border border-secondary border-opacity-25 small text-secondary">
+            <strong class="text-info"><i class="bi bi-wrench-adjustable me-1"></i>Fix:</strong> ${item.fix}
+          </div>
+        </div>
+      `);
+      container.append(card);
+    });
+  }
+
+  // 4. Update Redesigned (After) Preview
+  currentRedesignedHtml = data.redesigned_html || "";
+  const afterIframe = document.getElementById("after-iframe");
+  afterIframe.srcdoc = currentRedesignedHtml;
+
+  // 5. Enable and populate Code Modal
+  $("#clean-code-display").text(currentRedesignedHtml);
+  $("#view-code-btn").prop("disabled", false);
+}
+
+function updateProgressBar(metric, score) {
+  const bar = $(`#bar-${metric}`);
+  const val = $(`#score-${metric}-val`);
+
+  val.text(`${score}%`);
+  bar.css("width", `${score}%`).attr("aria-valuenow", score);
+
+  bar.removeClass("bg-danger bg-warning bg-success bg-info bg-primary");
+  if (score >= 75) {
+    bar.addClass("bg-success");
+  } else if (score >= 45) {
+    bar.addClass("bg-warning");
+  } else {
+    bar.addClass("bg-danger");
+  }
+}
+
+// Client State: LocalStorage History (Last 5)
+function saveAuditToHistory(tone, inputMode, resultData) {
+  const history = getStoredHistory();
+  const newEntry = {
+    id: Date.now(),
+    timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    tone: tone,
+    inputMode: inputMode,
+    overallScore: resultData.overall_score,
+    data: resultData
+  };
+
+  history.unshift(newEntry);
+  if (history.length > 5) {
+    history.pop();
+  }
+
+  localStorage.setItem("ui_roast_history", JSON.stringify(history));
+  loadAuditHistory();
+}
+
+function getStoredHistory() {
+  try {
+    const raw = localStorage.getItem("ui_roast_history");
+    return raw ? JSON.parse(raw) : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function loadAuditHistory() {
+  const history = getStoredHistory();
+  const container = $("#history-items-container");
+  $("#history-badge").text(history.length);
+
+  if (history.length === 0) {
+    container.html('<p class="text-secondary small text-center my-4">No audits saved yet. Run your first audit to see it here!</p>');
+    return;
+  }
+
+  container.empty();
+  history.forEach(item => {
+    const scoreColor = item.overallScore >= 75 ? "text-success" : item.overallScore >= 45 ? "text-warning" : "text-danger";
+    const entry = $(`
+      <div class="glass-panel p-3 border-secondary border-opacity-50 cursor-pointer" style="cursor: pointer;">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <span class="badge bg-secondary bg-opacity-50 text-light text-capitalize">${item.tone} Tone</span>
+          <span class="small text-secondary">${item.timestamp}</span>
+        </div>
+        <div class="d-flex justify-content-between align-items-center mt-2">
+          <span class="small text-light">Score: <strong class="${scoreColor}">${item.overallScore}/100</strong></span>
+          <button class="btn btn-xs btn-outline-info rounded-pill py-0 px-2" style="font-size: 0.75rem;">Restore</button>
+        </div>
+      </div>
+    `);
+
+    entry.on("click", function () {
+      renderAuditResults(item.data);
+      // Close offcanvas
+      const offcanvasEl = document.getElementById("historyOffcanvas");
+      const instance = bootstrap.Offcanvas.getInstance(offcanvasEl);
+      if (instance) instance.hide();
+    });
+
+    container.append(entry);
+  });
+}
