@@ -1,9 +1,11 @@
-from typing import Literal, Dict, List
+from typing import Literal, Dict, List, Optional
 from pydantic import BaseModel, Field
 
 class CritiqueItem(BaseModel):
     category: str = Field(..., description="Category: Contrast, Hierarchy, Spacing, or Responsiveness")
     severity: Literal["Critical", "Moderate", "Polish"] = Field(..., description="Critique severity level")
+    line_number: Optional[int] = Field(None, description="The specific source code line number where the issue occurs (if HTML/CSS code was provided)")
+    code_snippet: Optional[str] = Field(None, description="The specific offending code snippet or HTML tag")
     roast: str = Field(..., description="Punchy, witty critique pointing out the design flaw")
     fix: str = Field(..., description="Concrete CSS or Bootstrap recommendation to resolve the flaw")
 
