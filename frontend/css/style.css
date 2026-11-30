@@ -104,10 +104,21 @@
   color: #1e293b !important;
 }
 
-[data-bs-theme="light"] .theme-palette-box {
-  background: #ffffff !important;
+[data-bs-theme="light"] #history-btn {
   border-color: #cbd5e1 !important;
-  box-shadow: 0 4px 15px -3px rgba(15, 23, 42, 0.05);
+  color: #0f172a !important;
+  background: #ffffff !important;
+}
+
+[data-bs-theme="light"] #history-btn:hover {
+  background: #f1f5f9 !important;
+  border-color: #94a3b8 !important;
+  color: #000000 !important;
+}
+
+[data-bs-theme="light"] #history-badge {
+  background: #e2e8f0 !important;
+  color: #0f172a !important;
 }
 
 [data-bs-theme="light"] .code-snippet-box {
@@ -135,7 +146,7 @@
   -webkit-backdrop-filter: blur(28px) !important;
   border-left: 1px solid rgba(255, 255, 255, 0.12) !important;
   box-shadow: -15px 0 35px rgba(0, 0, 0, 0.7);
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  z-index: 1060 !important;
 }
 
 [data-bs-theme="light"] .offcanvas.glass-panel {
@@ -719,9 +730,18 @@ body {
 }
 
 /* Ensure foreground content stays crisp and accessible above 3D scene */
-header, main, footer, .offcanvas, .modal {
+header, main, footer {
   position: relative;
   z-index: 1;
+}
+
+/* History Drawer & Modals must stay above Bootstrap backdrop (1040-1050) */
+.offcanvas {
+  z-index: 1060 !important;
+}
+
+.modal {
+  z-index: 1070 !important;
 }
 
 /* Theme Palette Selector Chips */

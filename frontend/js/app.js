@@ -600,11 +600,13 @@ function loadAuditHistory() {
       </div>
     `);
 
-    entry.on("click", function () {
+    entry.on("click", function (e) {
+      // Don't close if clicking something else unexpectedly
       renderAuditResults(item.data);
-      // Close offcanvas drawer
+
+      // Close offcanvas drawer cleanly
       const offcanvasEl = document.getElementById("historyOffcanvas");
-      const instance = bootstrap.Offcanvas.getInstance(offcanvasEl);
+      const instance = bootstrap.Offcanvas.getInstance(offcanvasEl) || new bootstrap.Offcanvas(offcanvasEl);
       if (instance) instance.hide();
 
       // Smooth scroll down to studio
