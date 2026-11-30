@@ -32,6 +32,7 @@ def read_root():
 @app.post("/api/analyze-ui", response_model=UIAuditResponse)
 async def analyze_ui_endpoint(
     tone: str = Form("constructive"),
+    theme: str = Form("midnight_slate"),
     html_code: Optional[str] = Form(None),
     image: Optional[UploadFile] = File(None)
 ):
@@ -59,7 +60,8 @@ async def analyze_ui_endpoint(
         html_code=clean_html,
         image_bytes=image_bytes,
         mime_type=mime_type,
-        tone=tone
+        tone=tone,
+        theme=theme
     )
 
     return audit_result
