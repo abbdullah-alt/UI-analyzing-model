@@ -343,17 +343,32 @@ function renderAuditResults(data) {
         item.severity === "Critical" ? "bg-danger" :
         item.severity === "Moderate" ? "bg-warning text-dark" : "bg-info text-dark";
 
+      // Render line number badge and offending snippet if present
+      const lineBadge = item.line_number 
+        ? `<span class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-50 font-monospace me-1"><i class="bi bi-geo-alt me-1"></i>Line ${item.line_number}</span>`
+        : "";
+
+      const snippetBlock = item.code_snippet
+        ? `<div class="mb-2 p-1 px-2 rounded bg-dark border border-danger border-opacity-25 font-monospace text-warning small" style="font-size: 0.76rem; overflow-x: auto;">
+             <code>${$('<div>').text(item.code_snippet).html()}</code>
+           </div>`
+        : "";
+
       const card = $(`
         <div class="critique-card glass-panel p-3 ${severityClass}" style="animation-delay: ${index * 0.12}s;">
           <div class="d-flex align-items-center justify-content-between mb-2">
             <span class="small fw-bold text-light">
               <i class="bi bi-tag-fill me-1 text-primary"></i> ${item.category}
             </span>
-            <span class="badge ${badgeBg} rounded-pill shadow-sm" style="font-size: 0.72rem; padding: 0.35rem 0.65rem;">${item.severity}</span>
+            <div class="d-flex align-items-center gap-1">
+              ${lineBadge}
+              <span class="badge ${badgeBg} rounded-pill shadow-sm" style="font-size: 0.72rem; padding: 0.35rem 0.65rem;">${item.severity}</span>
+            </div>
           </div>
+          ${snippetBlock}
           <p class="text-light small mb-2 fst-italic">"${item.roast}"</p>
           <div class="p-2 rounded-3 bg-dark bg-opacity-75 border border-secondary border-opacity-25 small text-secondary">
-            <strong class="text-info"><i class="bi bi-wrench-adjustable me-1"></i>Fix:</strong> ${item.fix}
+            <strong class="text-info"><i class="bi bi-wrench-adjustable me-1"></i>Actionable Fix:</strong> ${item.fix}
           </div>
         </div>
       `);
