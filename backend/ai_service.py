@@ -107,6 +107,66 @@ THEMES = {
         "primary_color": "#f1f5f9",
         "accent_gradient": "linear-gradient(135deg, #ffffff 0%, #94a3b8 100%)",
         "btn_shadow": "0 8px 25px rgba(255, 255, 255, 0.35)"
+    },
+    "nordic_frost": {
+        "name": "Nordic Frost",
+        "bg": "linear-gradient(135deg, #0b1526 0%, #102a45 100%)",
+        "card_bg": "rgba(16, 42, 69, 0.9)",
+        "card_border": "rgba(34, 211, 238, 0.4)",
+        "text_color": "#ffffff",
+        "primary_color": "#22d3ee",
+        "accent_gradient": "linear-gradient(135deg, #22d3ee 0%, #0ea5e9 100%)",
+        "btn_shadow": "0 8px 25px rgba(34, 211, 238, 0.45)"
+    },
+    "solar_flare": {
+        "name": "Solar Flare",
+        "bg": "linear-gradient(135deg, #1f0b02 0%, #3d1604 100%)",
+        "card_bg": "rgba(48, 19, 6, 0.9)",
+        "card_border": "rgba(251, 146, 60, 0.4)",
+        "text_color": "#ffffff",
+        "primary_color": "#fb923c",
+        "accent_gradient": "linear-gradient(135deg, #fb923c 0%, #facc15 100%)",
+        "btn_shadow": "0 8px 25px rgba(251, 146, 60, 0.45)"
+    },
+    "synthwave_violet": {
+        "name": "Synthwave Violet",
+        "bg": "linear-gradient(135deg, #180828 0%, #2f0f4e 100%)",
+        "card_bg": "rgba(45, 15, 75, 0.9)",
+        "card_border": "rgba(232, 121, 249, 0.4)",
+        "text_color": "#ffffff",
+        "primary_color": "#e879f9",
+        "accent_gradient": "linear-gradient(135deg, #e879f9 0%, #818cf8 100%)",
+        "btn_shadow": "0 8px 25px rgba(232, 121, 249, 0.45)"
+    },
+    "tokyo_night": {
+        "name": "Tokyo Night",
+        "bg": "linear-gradient(135deg, #13141f 0%, #1a1b2e 100%)",
+        "card_bg": "rgba(26, 27, 46, 0.92)",
+        "card_border": "rgba(45, 212, 191, 0.4)",
+        "text_color": "#ffffff",
+        "primary_color": "#2dd4bf",
+        "accent_gradient": "linear-gradient(135deg, #2dd4bf 0%, #818cf8 100%)",
+        "btn_shadow": "0 8px 25px rgba(45, 212, 191, 0.45)"
+    },
+    "bio_lime": {
+        "name": "Bio Lime",
+        "bg": "linear-gradient(135deg, #071505 0%, #122b0c 100%)",
+        "card_bg": "rgba(18, 43, 12, 0.9)",
+        "card_border": "rgba(163, 230, 53, 0.4)",
+        "text_color": "#ffffff",
+        "primary_color": "#a3e635",
+        "accent_gradient": "linear-gradient(135deg, #a3e635 0%, #22c55e 100%)",
+        "btn_shadow": "0 8px 25px rgba(163, 230, 53, 0.45)"
+    },
+    "pastel_lilac": {
+        "name": "Pastel Lilac",
+        "bg": "linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%)",
+        "card_bg": "rgba(255, 255, 255, 0.98)",
+        "card_border": "rgba(139, 92, 246, 0.25)",
+        "text_color": "#1e1b4b",
+        "primary_color": "#7c3aed",
+        "accent_gradient": "linear-gradient(135deg, #7c3aed 0%, #c026d3 100%)",
+        "btn_shadow": "0 8px 25px rgba(124, 58, 237, 0.35)"
     }
 }
 

@@ -163,8 +163,8 @@ function setupEventListeners() {
     applyPreset(presetKey);
   });
 
-  // Color Theme Chips (10 Palettes) - Auto-refreshes immediately without re-scanning
-  $(".theme-palette-chip").on("click", function () {
+  // Color Theme Chips (16 Palettes) - Auto-refreshes immediately without re-scanning
+  $(document).on("click", ".theme-palette-chip", function () {
     const selectedTheme = $(this).data("theme");
     if (selectedTheme === currentSelectedTheme) return;
 
