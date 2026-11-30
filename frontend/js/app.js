@@ -218,7 +218,7 @@ function applyPreset(key) {
 }
 
 function getActiveTone() {
-  return $('input[name="roast-tone"]:checked').val() || "constructive";
+  return "constructive";
 }
 
 function getActiveInputMode() {
