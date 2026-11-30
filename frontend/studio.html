@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Before & After Studio | AI UI/UX Studio</title>
+
+  <!-- Bootstrap 5 CSS & Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  
+  <!-- Custom Glassmorphism & Slider Styles -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Top Glass Navigation -->
+  <header class="glass-nav sticky-top py-3 mb-4">
+    <div class="container-fluid px-lg-5 d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <a href="index.html" class="d-flex align-items-center justify-content-center bg-primary bg-opacity-25 rounded-3 p-2 text-primary border border-primary border-opacity-25 text-decoration-none">
+          <i class="bi bi-arrow-left fs-5 text-warning"></i>
+        </a>
+        <div>
+          <h1 class="h5 mb-0 fw-bold tracking-tight">Full Before / After Studio</h1>
+          <p class="text-secondary small mb-0">Immersive side-by-side design inspection</p>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <div class="d-flex align-items-center gap-2">
+        <a href="index.html" class="nav-pill-link">
+          <i class="bi bi-speedometer2 me-1"></i> Dashboard & Audit
+        </a>
+        <a href="studio.html" class="nav-pill-link active">
+          <i class="bi bi-layout-split me-1"></i> Fullscreen Studio
+        </a>
+      </div>
+
+      <!-- Preset Switcher & Code View -->
+      <div class="d-flex align-items-center gap-2">
+        <button id="studio-view-code-btn" class="btn btn-sm btn-gradient rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#codeModal">
+          <i class="bi bi-code-square me-1"></i> View & Copy HTML
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Fullscreen Studio Area -->
+  <main class="container-fluid px-lg-5 mb-4">
+    <div class="glass-panel p-4">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+        <div>
+          <h2 class="h6 fw-bold mb-0 text-light"><i class="bi bi-sliders2 text-info me-2"></i>Interactive Redesign Inspection</h2>
+          <span class="text-secondary small">Drag the holographic divider smoothly left or right to reveal the Bootstrap 5 overhaul</span>
+        </div>
+
+        <!-- Quick Preset Switcher inside Studio -->
+        <div class="d-flex align-items-center gap-2">
+          <span class="small text-secondary me-1">Switch Design:</span>
+          <button class="preset-chip active" data-preset="cluttered_form">
+            <i class="bi bi-file-earmark-break me-1"></i> 2008 Form
+          </button>
+          <button class="preset-chip" data-preset="low_contrast">
+            <i class="bi bi-circle-half me-1"></i> Low Contrast
+          </button>
+          <button class="preset-chip" data-preset="broken_navbar">
+            <i class="bi bi-layout-sidebar-inset me-1"></i> Broken Nav
+          </button>
+        </div>
+      </div>
+
+      <!-- Comparison Frame in Studio Fullscreen Mode -->
+      <div class="comparison-wrapper studio-fullscreen" id="comparison-box" style="--split: 50%;">
+        <span class="layer-badge badge-before">
+          <i class="bi bi-exclamation-triangle me-1"></i> Original (Before)
+        </span>
+        <span class="layer-badge badge-after">
+          <i class="bi bi-stars me-1"></i> Redesign (After)
+        </span>
+
+        <!-- Before Layer -->
+        <div class="comparison-layer before-layer" id="before-layer">
+          <iframe id="before-iframe" title="Original UI" sandbox="allow-scripts"></iframe>
+          <img id="before-image" src="" alt="Original Upload" class="d-none">
+        </div>
+
+        <!-- After Layer -->
+        <div class="comparison-layer after-layer" id="after-layer">
+          <iframe id="after-iframe" title="Redesigned UI" sandbox="allow-scripts"></iframe>
+        </div>
+
+        <!-- Smooth Draggable Divider Handle with New Holographic Dial -->
+        <div class="slider-handle" id="slider-handle">
+          <div class="slider-handle-button" title="Drag to compare">
+            <div class="slider-symbol-icon">
+              <i class="bi bi-chevron-left"></i>
+              <span class="pulse-dot"></span>
+              <i class="bi bi-chevron-right"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Code Preview Modal -->
+  <div class="modal fade" id="codeModal" tabindex="-1" aria-labelledby="codeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content glass-panel border-secondary">
+        <div class="modal-header border-secondary border-opacity-25">
+          <h5 class="modal-title h6 text-light" id="codeModalLabel">
+            <i class="bi bi-file-earmark-code text-primary me-2"></i>Redesigned Clean Bootstrap 5 HTML
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-0">
+          <pre class="m-0 p-3 bg-dark text-light" style="font-size: 0.82rem; max-height: 480px;"><code id="clean-code-display"></code></pre>
+        </div>
+        <div class="modal-footer border-secondary border-opacity-25">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+          <button type="button" id="copy-code-btn" class="btn btn-primary btn-sm">
+            <i class="bi bi-clipboard me-1"></i> Copy Code
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="copyToast" class="toast align-items-center text-bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body">
+          <i class="bi bi-check2-circle me-1"></i> Clean HTML copied to clipboard!
+        </div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/slider.js"></script>
+  <script src="js/studio.js"></script>
+</body>
+</html>
