@@ -271,10 +271,31 @@
           </div>
 
           <!-- Dynamic Critiques Scroll Stream (Maximized Height to fill box) -->
-          <div id="critiques-container" class="critiques-scroll-stream flex-grow-1 overflow-auto pe-1" style="min-height: 480px; max-height: 540px;">
-            <div class="text-center py-5 text-secondary small">
-              <i class="bi bi-chat-square-dots fs-3 d-block mb-2 text-muted"></i>
-              Select a preset or click <strong>Analyze & Redesign</strong> to view the live design roast.
+          <div class="position-relative flex-grow-1">
+            
+            <!-- Flaw Processing & Radar Overlay with Live Wait Timer -->
+            <div id="flaws-processing-overlay" class="flaws-processing-backdrop d-none">
+              <div class="processing-content-box text-center p-4 rounded-4 shadow-lg">
+                <div class="processing-radar-spinner mb-3 mx-auto">
+                  <div class="radar-ping"></div>
+                  <i class="bi bi-shield-shaded fs-1 text-info"></i>
+                </div>
+                <h4 class="h6 fw-bold text-light mb-1">Scanning Code for Design Flaws...</h4>
+                <p class="text-secondary small mb-2">Analyzing typography, WCAG contrast ratios, and line-by-line syntax</p>
+                <div class="badge bg-primary bg-opacity-20 text-primary border border-primary border-opacity-30 rounded-pill px-3 py-1 mb-3 font-monospace small">
+                  <i class="bi bi-stopwatch me-1"></i> Wait Time: <span id="flaw-wait-timer">0.0s</span>
+                </div>
+                <div class="progress processing-mini-bar mx-auto" style="height: 5px; width: 180px;">
+                  <div class="progress-bar progress-bar-striped progress-bar-animated bg-gradient" style="width: 100%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div id="critiques-container" class="critiques-scroll-stream h-100 overflow-auto pe-1" style="min-height: 480px; max-height: 540px;">
+              <div class="text-center py-5 text-secondary small">
+                <i class="bi bi-chat-square-dots fs-3 d-block mb-2 text-muted"></i>
+                Select a preset or click <strong>Analyze & Redesign</strong> to view the live design roast.
+              </div>
             </div>
           </div>
         </section>
@@ -331,7 +352,10 @@
                   <i class="bi bi-cpu-fill fs-1 text-primary"></i>
                 </div>
                 <h4 class="h5 fw-bold text-light mb-1 tracking-tight">Processing & Redesigning UI...</h4>
-                <p class="text-secondary small mb-3">AI is compiling code metrics, isolating line flaws, and applying selected theme styling</p>
+                <p class="text-secondary small mb-2">AI is compiling code metrics, isolating line flaws, and applying selected theme styling</p>
+                <div class="badge bg-primary bg-opacity-20 text-primary border border-primary border-opacity-30 rounded-pill px-3 py-1 mb-3 font-monospace small">
+                  <i class="bi bi-stopwatch me-1"></i> Wait Time: <span id="studio-wait-timer">0.0s</span>
+                </div>
                 <div class="progress processing-mini-bar mx-auto" style="height: 6px; width: 220px;">
                   <div class="progress-bar progress-bar-striped progress-bar-animated bg-gradient" style="width: 100%;"></div>
                 </div>

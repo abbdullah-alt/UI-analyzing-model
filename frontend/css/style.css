@@ -791,8 +791,9 @@ body {
   border-color: #67e8f9;
 }
 
-/* Studio Processing Backdrop */
-.studio-processing-backdrop {
+/* Studio & Flaws Processing Backdrops */
+.studio-processing-backdrop,
+.flaws-processing-backdrop {
   position: absolute;
   inset: 0;
   z-index: 50;
@@ -802,8 +803,18 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 26px;
+  border-radius: 20px;
   animation: fadeInFast 0.3s ease-out;
+}
+
+.studio-processing-backdrop {
+  border-radius: 26px;
+}
+
+[data-bs-theme="light"] .studio-processing-backdrop,
+[data-bs-theme="light"] .flaws-processing-backdrop {
+  background: rgba(255, 255, 255, 0.98) !important;
+  backdrop-filter: blur(25px) !important;
 }
 
 @keyframes fadeInFast {

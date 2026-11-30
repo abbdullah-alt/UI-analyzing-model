@@ -95,6 +95,26 @@ const API_BASE_URL = "http://localhost:8000";
 let currentRedesignedHtml = "";
 let currentSelectedTheme = "midnight_slate";
 let currentPresetKey = "cluttered_form";
+let waitTimerInterval = null;
+let waitStartTime = 0;
+
+function startWaitTimers() {
+  waitStartTime = Date.now();
+  $("#flaw-wait-timer, #studio-wait-timer").text("0.0s");
+
+  if (waitTimerInterval) clearInterval(waitTimerInterval);
+  waitTimerInterval = setInterval(() => {
+    const elapsedSeconds = ((Date.now() - waitStartTime) / 1000).toFixed(1);
+    $("#flaw-wait-timer, #studio-wait-timer").text(`${elapsedSeconds}s`);
+  }, 100);
+}
+
+function stopWaitTimers() {
+  if (waitTimerInterval) {
+    clearInterval(waitTimerInterval);
+    waitTimerInterval = null;
+  }
+}
 
 // Initialize on DOM ready
 $(document).ready(function () {
@@ -293,15 +313,18 @@ function toggleLoading(isLoading) {
   const btn = $("#analyze-btn");
   const spinner = $("#btn-spinner");
   const btnText = $("#btn-text");
-  const processingOverlay = $("#studio-processing-overlay");
+  const studioOverlay = $("#studio-processing-overlay");
+  const flawsOverlay = $("#flaws-processing-overlay");
 
   if (isLoading) {
     btn.prop("disabled", true);
     spinner.removeClass("d-none");
     btnText.text("Analyzing & Redesigning...");
 
-    // Show processing state in studio
-    processingOverlay.removeClass("d-none");
+    // Show processing overlays with live wait timer in both areas
+    studioOverlay.removeClass("d-none");
+    flawsOverlay.removeClass("d-none");
+    startWaitTimers();
 
     // Render skeleton placeholders in critiques container
     renderSkeletonCritiques();
@@ -310,8 +333,10 @@ function toggleLoading(isLoading) {
     spinner.addClass("d-none");
     btnText.html('<i class="bi bi-lightning-charge me-1"></i> Analyze & Redesign UI');
 
-    // Hide processing state
-    processingOverlay.addClass("d-none");
+    // Hide processing overlays and stop timer
+    studioOverlay.addClass("d-none");
+    flawsOverlay.addClass("d-none");
+    stopWaitTimers();
   }
 }
 
