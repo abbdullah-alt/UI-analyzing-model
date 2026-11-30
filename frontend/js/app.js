@@ -295,11 +295,15 @@ function toggleLoading(isLoading) {
   const btn = $("#analyze-btn");
   const spinner = $("#btn-spinner");
   const btnText = $("#btn-text");
+  const processingOverlay = $("#studio-processing-overlay");
 
   if (isLoading) {
     btn.prop("disabled", true);
     spinner.removeClass("d-none");
     btnText.text("Analyzing & Redesigning...");
+
+    // Show processing state in studio
+    processingOverlay.removeClass("d-none");
 
     // Render skeleton placeholders in critiques container
     renderSkeletonCritiques();
@@ -307,6 +311,9 @@ function toggleLoading(isLoading) {
     btn.prop("disabled", false);
     spinner.addClass("d-none");
     btnText.html('<i class="bi bi-lightning-charge me-1"></i> Analyze & Redesign UI');
+
+    // Hide processing state
+    processingOverlay.addClass("d-none");
   }
 }
 

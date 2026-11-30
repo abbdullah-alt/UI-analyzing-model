@@ -335,7 +335,23 @@
           </div>
 
           <!-- Big Split Screen Slider Frame with Smooth Curved Edges -->
-          <div class="comparison-wrapper grand-studio" id="comparison-box" style="--split: 50%;">
+          <div class="comparison-wrapper grand-studio position-relative" id="comparison-box" style="--split: 50%;">
+            
+            <!-- Scanning & Processing Overlay State -->
+            <div id="studio-processing-overlay" class="studio-processing-backdrop d-none">
+              <div class="processing-content-box text-center p-4 rounded-4 shadow-lg">
+                <div class="processing-radar-spinner mb-3 mx-auto">
+                  <div class="radar-ping"></div>
+                  <i class="bi bi-cpu-fill fs-1 text-primary"></i>
+                </div>
+                <h4 class="h5 fw-bold text-light mb-1 tracking-tight">Processing & Redesigning UI...</h4>
+                <p class="text-secondary small mb-3">AI is compiling code metrics, isolating line flaws, and applying selected theme styling</p>
+                <div class="progress processing-mini-bar mx-auto" style="height: 6px; width: 220px;">
+                  <div class="progress-bar progress-bar-striped progress-bar-animated bg-gradient" style="width: 100%;"></div>
+                </div>
+              </div>
+            </div>
+
             <!-- Before Layer (Top with Clip Path) -->
             <div class="comparison-layer before-layer" id="before-layer">
               <iframe id="before-iframe" title="Original UI" sandbox="allow-scripts"></iframe>
