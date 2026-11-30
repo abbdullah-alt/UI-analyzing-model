@@ -145,6 +145,10 @@ function applyPreset(key) {
   const code = PRESETS[key];
   if (!code) return;
 
+  // Active state chip styling
+  $(".preset-chip").removeClass("active");
+  $(`.preset-chip[data-preset="${key}"]`).addClass("active");
+
   // Switch to HTML tab
   const htmlTab = new bootstrap.Tab(document.getElementById("html-tab"));
   htmlTab.show();
@@ -269,11 +273,39 @@ function updateBeforePreview(htmlCode, imageFile) {
   }
 }
 
+function animateScoreCounter(targetScore) {
+  const el = document.getElementById("overall-score");
+  if (!el) return;
+
+  let current = 0;
+  const duration = 1000;
+  const startTime = performance.now();
+
+  function updateCounter(currentTime) {
+    const elapsed = currentTime - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    
+    // Ease-out cubic
+    const easeOutProgress = 1 - Math.pow(1 - progress, 3);
+    const scoreVal = Math.floor(easeOutProgress * targetScore);
+    
+    el.textContent = scoreVal;
+
+    if (progress < 1) {
+      requestAnimationFrame(updateCounter);
+    } else {
+      el.textContent = targetScore;
+    }
+  }
+
+  requestAnimationFrame(updateCounter);
+}
+
 function renderAuditResults(data) {
-  // 1. Overall Score
-  $("#overall-score").text(data.overall_score);
+  // 1. Overall Score with Smooth Number Counter Animation
+  animateScoreCounter(data.overall_score);
   const badge = $("#overall-score-badge");
-  badge.removeClass("border-danger border-warning border-success");
+  badge.removeClass("border-danger border-warning border-success text-danger text-warning text-success");
   
   if (data.overall_score >= 80) {
     badge.addClass("border-success text-success");
@@ -289,12 +321,12 @@ function renderAuditResults(data) {
   updateProgressBar("spacing", data.scores.spacing || 0);
   updateProgressBar("responsiveness", data.scores.responsiveness || 0);
 
-  // 3. Render Critiques
+  // 3. Render Critiques with staggered animation delay
   const container = $("#critiques-container");
   container.empty();
 
   if (data.critiques && data.critiques.length > 0) {
-    data.critiques.forEach(item => {
+    data.critiques.forEach((item, index) => {
       const severityClass = 
         item.severity === "Critical" ? "border-critical" :
         item.severity === "Moderate" ? "border-moderate" : "border-polish";
@@ -304,15 +336,15 @@ function renderAuditResults(data) {
         item.severity === "Moderate" ? "bg-warning text-dark" : "bg-info text-dark";
 
       const card = $(`
-        <div class="critique-card glass-panel p-3 ${severityClass}">
+        <div class="critique-card glass-panel p-3 ${severityClass}" style="animation-delay: ${index * 0.12}s;">
           <div class="d-flex align-items-center justify-content-between mb-2">
             <span class="small fw-bold text-light">
               <i class="bi bi-tag-fill me-1 text-primary"></i> ${item.category}
             </span>
-            <span class="badge ${badgeBg} rounded-pill" style="font-size: 0.7rem;">${item.severity}</span>
+            <span class="badge ${badgeBg} rounded-pill shadow-sm" style="font-size: 0.72rem; padding: 0.35rem 0.65rem;">${item.severity}</span>
           </div>
           <p class="text-light small mb-2 fst-italic">"${item.roast}"</p>
-          <div class="p-2 rounded bg-dark bg-opacity-75 border border-secondary border-opacity-25 small text-secondary">
+          <div class="p-2 rounded-3 bg-dark bg-opacity-75 border border-secondary border-opacity-25 small text-secondary">
             <strong class="text-info"><i class="bi bi-wrench-adjustable me-1"></i>Fix:</strong> ${item.fix}
           </div>
         </div>
@@ -392,7 +424,7 @@ function loadAuditHistory() {
   history.forEach(item => {
     const scoreColor = item.overallScore >= 75 ? "text-success" : item.overallScore >= 45 ? "text-warning" : "text-danger";
     const entry = $(`
-      <div class="glass-panel p-3 border-secondary border-opacity-50 cursor-pointer" style="cursor: pointer;">
+      <div class="glass-panel p-3 border-secondary border-opacity-50 history-entry">
         <div class="d-flex justify-content-between align-items-center mb-1">
           <span class="badge bg-secondary bg-opacity-50 text-light text-capitalize">${item.tone} Tone</span>
           <span class="small text-secondary">${item.timestamp}</span>
