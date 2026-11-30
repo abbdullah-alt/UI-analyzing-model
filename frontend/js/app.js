@@ -98,12 +98,41 @@ let currentPresetKey = "cluttered_form";
 
 // Initialize on DOM ready
 $(document).ready(function () {
+  initThemeMode();
   loadAuditHistory();
   setupEventListeners();
 
   // Load first preset by default
   applyPreset("cluttered_form");
 });
+
+function initThemeMode() {
+  const savedMode = localStorage.getItem("ui_theme_mode") || "dark";
+  setThemeMode(savedMode);
+
+  $("#theme-mode-toggle").on("click", function () {
+    const currentMode = $("html").attr("data-bs-theme") || "dark";
+    const newMode = currentMode === "dark" ? "light" : "dark";
+    setThemeMode(newMode);
+    localStorage.setItem("ui_theme_mode", newMode);
+  });
+}
+
+function setThemeMode(mode) {
+  $("html").attr("data-bs-theme", mode);
+  const icon = $("#theme-toggle-icon");
+  const text = $("#theme-toggle-text");
+
+  if (mode === "light") {
+    icon.removeClass("bi-moon-stars-fill text-warning").addClass("bi-sun-fill text-warning");
+    text.text("Light");
+    $("#theme-mode-toggle").removeClass("btn-outline-secondary").addClass("btn-outline-dark");
+  } else {
+    icon.removeClass("bi-sun-fill text-warning").addClass("bi-moon-stars-fill text-warning");
+    text.text("Dark");
+    $("#theme-mode-toggle").removeClass("btn-outline-dark").addClass("btn-outline-secondary");
+  }
+}
 
 function setupEventListeners() {
   // Preset Chips
