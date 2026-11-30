@@ -100,12 +100,12 @@ let waitStartTime = 0;
 
 function startWaitTimers() {
   waitStartTime = Date.now();
-  $("#flaw-wait-timer, #studio-wait-timer").text("0.0s");
+  $("#studio-wait-timer").text("0.0s");
 
   if (waitTimerInterval) clearInterval(waitTimerInterval);
   waitTimerInterval = setInterval(() => {
     const elapsedSeconds = ((Date.now() - waitStartTime) / 1000).toFixed(1);
-    $("#flaw-wait-timer, #studio-wait-timer").text(`${elapsedSeconds}s`);
+    $("#studio-wait-timer").text(`${elapsedSeconds}s`);
   }, 100);
 }
 
@@ -404,15 +404,79 @@ function animateScoreCounter(targetScore) {
 
 let currentCritiquesList = [];
 let currentFilterSeverity = "all";
+let currentFilterCategory = "all";
 
-// Setup flaw filtering
+// Setup flaw filtering (Severity buttons + Metric mini-tiles category filter)
 function setupFlawFilters() {
+  // Severity filter buttons ("All", "Critical", "Moderate", "Polish")
   $("#flaw-filters button").on("click", function () {
     $("#flaw-filters button").removeClass("active");
     $(this).addClass("active");
     currentFilterSeverity = $(this).data("filter");
     renderFilteredCritiques();
   });
+
+  // Metric mini-tiles category click handlers (Contrast, Hierarchy, Spacing, Responsiveness)
+  $(document).on("click", ".metric-mini-tile[data-category]", function () {
+    const clickedCategory = $(this).data("category");
+
+    if (currentFilterCategory.toLowerCase() === clickedCategory.toLowerCase()) {
+      // Toggle off if already active
+      resetFlawCategoryFilter();
+    } else {
+      // Set active category filter
+      currentFilterCategory = clickedCategory;
+      $(".metric-mini-tile").removeClass("active-category-filter");
+      $(this).addClass("active-category-filter");
+
+      // Update badge indicator
+      $("#active-category-name").text(clickedCategory);
+      $("#active-category-indicator").removeClass("d-none");
+    }
+
+    renderFilteredCritiques();
+  });
+
+  // Clear active category filter badge click
+  $(document).on("click", "#clear-category-filter", function (e) {
+    e.stopPropagation();
+    resetFlawCategoryFilter();
+    renderFilteredCritiques();
+  });
+}
+
+function resetFlawCategoryFilter() {
+  currentFilterCategory = "all";
+  $(".metric-mini-tile").removeClass("active-category-filter");
+  $("#active-category-indicator").addClass("d-none");
+}
+
+function resetAllFlawFilters() {
+  resetFlawCategoryFilter();
+  currentFilterSeverity = "all";
+  $("#flaw-filters button").removeClass("active");
+  $("#flaw-filters button[data-filter='all']").addClass("active");
+  renderFilteredCritiques();
+}
+window.resetAllFlawFilters = resetAllFlawFilters;
+
+function categoryMatches(itemCategory, targetCategory) {
+  if (!targetCategory || targetCategory === "all") return true;
+  if (!itemCategory) return false;
+
+  const iCat = itemCategory.trim().toLowerCase();
+  const tCat = targetCategory.trim().toLowerCase();
+
+  if (iCat === tCat) return true;
+  if (iCat.includes(tCat) || tCat.includes(iCat)) return true;
+
+  // Flexible category matching for AI responses
+  if (tCat.startsWith("cont") && (iCat.startsWith("cont") || iCat.includes("color") || iCat.includes("wcag") || iCat.includes("readab"))) return true;
+  if (tCat.startsWith("hier") && (iCat.startsWith("hier") || iCat.includes("typo") || iCat.includes("heading") || iCat.includes("font") || iCat.includes("scale"))) return true;
+  if (tCat.startsWith("spac") && (iCat.startsWith("spac") || iCat.includes("margin") || iCat.includes("padding") || iCat.includes("layout") || iCat.includes("gap"))) return true;
+  if (tCat.startsWith("resp") && (iCat.startsWith("resp") || iCat.includes("mobile") || iCat.includes("viewport") || iCat.includes("screen") || iCat.includes("flex") || iCat.includes("grid"))) return true;
+
+  return false;
 }
 
 function updateRadialGauge(score) {
@@ -448,9 +512,12 @@ function renderFilteredCritiques() {
   const container = $("#critiques-container");
   container.empty();
 
-  const filtered = currentFilterSeverity === "all"
-    ? currentCritiquesList
-    : currentCritiquesList.filter(c => c.severity.toLowerCase() === currentFilterSeverity.toLowerCase());
+  const filtered = currentCritiquesList.filter(item => {
+    const matchesSeverity = currentFilterSeverity === "all" ||
+      (item.severity && item.severity.toLowerCase() === currentFilterSeverity.toLowerCase());
+    const matchesCategory = categoryMatches(item.category, currentFilterCategory);
+    return matchesSeverity && matchesCategory;
+  });
 
   if (filtered && filtered.length > 0) {
     filtered.forEach((item, index) => {
@@ -501,7 +568,24 @@ function renderFilteredCritiques() {
       container.append(card);
     });
   } else {
-    container.html('<div class="p-4 text-center text-secondary small"><i class="bi bi-check2-circle fs-3 d-block text-success mb-2"></i>No flaws found in this category!</div>');
+    let emptyMsg = "No flaws found in this filter!";
+    if (currentFilterCategory !== "all" && currentFilterSeverity !== "all") {
+      emptyMsg = `No <strong>${currentFilterCategory}</strong> flaws found with <strong>${currentFilterSeverity}</strong> severity.`;
+    } else if (currentFilterCategory !== "all") {
+      emptyMsg = `No flaws found in the <strong>${currentFilterCategory}</strong> category.`;
+    } else if (currentFilterSeverity !== "all") {
+      emptyMsg = `No flaws found with <strong>${currentFilterSeverity}</strong> severity.`;
+    }
+
+    container.html(`
+      <div class="p-4 text-center text-secondary small">
+        <i class="bi bi-funnel fs-3 d-block text-primary mb-2 opacity-75"></i>
+        <div class="mb-2">${emptyMsg}</div>
+        <button class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1" onclick="resetAllFlawFilters()">
+          <i class="bi bi-arrow-counterclockwise me-1"></i>Reset Filters
+        </button>
+      </div>
+    `);
   }
 }
 
@@ -516,8 +600,12 @@ function renderAuditResults(data) {
   updateProgressBar("spacing", data.scores.spacing || 0);
   updateProgressBar("responsiveness", data.scores.responsiveness || 0);
 
-  // 3. Store critiques & render with active filter
+  // 3. Store critiques & reset filters to initial state
   currentCritiquesList = data.critiques || [];
+  resetFlawCategoryFilter();
+  currentFilterSeverity = "all";
+  $("#flaw-filters button").removeClass("active");
+  $("#flaw-filters button[data-filter='all']").addClass("active");
   renderFilteredCritiques();
 
   // 4. Update Redesigned (After) Preview

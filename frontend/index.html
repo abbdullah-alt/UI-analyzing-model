@@ -207,11 +207,11 @@
                 </div>
               </div>
 
-              <!-- 4 Micro Grid Metric Cards -->
+              <!-- 4 Micro Grid Metric Cards (Now Clickable Filters) -->
               <div class="col">
                 <div class="row g-2">
                   <div class="col-6">
-                    <div class="metric-mini-tile p-2 rounded-3">
+                    <div class="metric-mini-tile p-2 rounded-3 cursor-pointer" data-category="Contrast" title="Click to filter critiques by Contrast">
                       <div class="d-flex justify-content-between align-items-center mb-1">
                         <span class="small text-secondary"><i class="bi bi-circle-half me-1 text-primary"></i>Contrast</span>
                         <span id="score-contrast-val" class="fw-bold small">--%</span>
@@ -222,7 +222,7 @@
                     </div>
                   </div>
                   <div class="col-6">
-                    <div class="metric-mini-tile p-2 rounded-3">
+                    <div class="metric-mini-tile p-2 rounded-3 cursor-pointer" data-category="Hierarchy" title="Click to filter critiques by Hierarchy">
                       <div class="d-flex justify-content-between align-items-center mb-1">
                         <span class="small text-secondary"><i class="bi bi-distribute-vertical me-1 text-info"></i>Hierarchy</span>
                         <span id="score-hierarchy-val" class="fw-bold small">--%</span>
@@ -233,7 +233,7 @@
                     </div>
                   </div>
                   <div class="col-6">
-                    <div class="metric-mini-tile p-2 rounded-3">
+                    <div class="metric-mini-tile p-2 rounded-3 cursor-pointer" data-category="Spacing" title="Click to filter critiques by Spacing">
                       <div class="d-flex justify-content-between align-items-center mb-1">
                         <span class="small text-secondary"><i class="bi bi-aspect-ratio me-1 text-warning"></i>Spacing</span>
                         <span id="score-spacing-val" class="fw-bold small">--%</span>
@@ -244,7 +244,7 @@
                     </div>
                   </div>
                   <div class="col-6">
-                    <div class="metric-mini-tile p-2 rounded-3">
+                    <div class="metric-mini-tile p-2 rounded-3 cursor-pointer" data-category="Responsiveness" title="Click to filter critiques by Responsiveness">
                       <div class="d-flex justify-content-between align-items-center mb-1">
                         <span class="small text-secondary"><i class="bi bi-phone me-1 text-success"></i>Responsive</span>
                         <span id="score-responsiveness-val" class="fw-bold small">--%</span>
@@ -261,7 +261,13 @@
 
           <!-- Flaw Filtering Nav Tabs -->
           <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-            <h3 class="h6 fw-bold text-light mb-0"><i class="bi bi-bug text-danger me-1"></i>Detected Flaws & Fixes</h3>
+            <div class="d-flex align-items-center gap-2">
+              <h3 class="h6 fw-bold text-light mb-0"><i class="bi bi-bug text-danger me-1"></i>Detected Flaws & Fixes</h3>
+              <span id="active-category-indicator" class="badge rounded-pill px-2 py-1 small d-none active-filter-badge">
+                <span id="active-category-name">Contrast</span>
+                <i class="bi bi-x-circle ms-1 cursor-pointer" id="clear-category-filter" title="Clear category filter"></i>
+              </span>
+            </div>
             <div class="btn-group btn-group-sm rounded-pill p-1 bg-dark bg-opacity-50 border border-secondary border-opacity-25" role="group" id="flaw-filters">
               <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill active border-0 px-2 py-0" data-filter="all">All</button>
               <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill border-0 px-2 py-0" data-filter="Critical">Critical</button>
@@ -273,7 +279,7 @@
           <!-- Dynamic Critiques Scroll Stream (Maximized Height to fill box) -->
           <div class="position-relative flex-grow-1">
             
-            <!-- Flaw Processing & Radar Overlay with Live Wait Timer -->
+            <!-- Flaw Processing & Radar Overlay -->
             <div id="flaws-processing-overlay" class="flaws-processing-backdrop d-none">
               <div class="processing-content-box text-center p-4 rounded-4 shadow-lg">
                 <div class="processing-radar-spinner mb-3 mx-auto">
@@ -281,10 +287,7 @@
                   <i class="bi bi-shield-shaded fs-1 text-info"></i>
                 </div>
                 <h4 class="h6 fw-bold text-light mb-1">Scanning Code for Design Flaws...</h4>
-                <p class="text-secondary small mb-2">Analyzing typography, WCAG contrast ratios, and line-by-line syntax</p>
-                <div class="badge bg-primary bg-opacity-20 text-primary border border-primary border-opacity-30 rounded-pill px-3 py-1 mb-3 font-monospace small">
-                  <i class="bi bi-stopwatch me-1"></i> Wait Time: <span id="flaw-wait-timer">0.0s</span>
-                </div>
+                <p class="text-secondary small mb-3">Analyzing typography, WCAG contrast ratios, and line-by-line syntax</p>
                 <div class="progress processing-mini-bar mx-auto" style="height: 5px; width: 180px;">
                   <div class="progress-bar progress-bar-striped progress-bar-animated bg-gradient" style="width: 100%;"></div>
                 </div>

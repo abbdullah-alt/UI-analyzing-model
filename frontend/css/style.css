@@ -182,8 +182,23 @@
 
 [data-bs-theme="light"] .metric-mini-tile {
   background: #ffffff !important;
-  border: 1px solid #e2e8f0 !important;
+  border: 1.5px solid #e2e8f0 !important;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+[data-bs-theme="light"] .metric-mini-tile:hover {
+  background: #f8fafc !important;
+  border-color: #6366f1 !important;
+}
+
+[data-bs-theme="light"] .metric-mini-tile.active-category-filter {
+  background: #eef2ff !important;
+  border: 1.5px solid #6366f1 !important;
+  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.25) !important;
+}
+
+[data-bs-theme="light"] .metric-mini-tile .fw-bold {
+  color: #0f172a !important;
 }
 
 [data-bs-theme="light"] .progress {
@@ -209,6 +224,12 @@
 [data-bs-theme="light"] #flaw-filters button.active {
   background: #4f46e5 !important;
   color: #ffffff !important;
+}
+
+[data-bs-theme="light"] .active-filter-badge {
+  background: #eef2ff !important;
+  color: #4338ca !important;
+  border: 1px solid #c7d2fe !important;
 }
 
 /* Flaw Scroll Stream & Critique Cards */
@@ -575,10 +596,36 @@ body {
   background: rgba(15, 23, 42, 0.6);
   border: 1px solid rgba(255, 255, 255, 0.07);
   transition: var(--transition-smooth);
+  cursor: pointer;
 }
 
 .metric-mini-tile:hover {
-  transform: translateY(-1px);
+  transform: translateY(-2px);
+  border-color: rgba(99, 102, 241, 0.4);
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+}
+
+.metric-mini-tile.active-category-filter {
+  background: rgba(99, 102, 241, 0.25) !important;
+  border: 1.5px solid var(--accent-primary) !important;
+  box-shadow: 0 0 16px rgba(99, 102, 241, 0.5) !important;
+}
+
+.cursor-pointer {
+  cursor: pointer !important;
+}
+
+.active-filter-badge {
+  background: rgba(99, 102, 241, 0.2);
+  color: #a5b4fc;
+  border: 1px solid rgba(99, 102, 241, 0.4);
+  font-size: 0.72rem;
+  letter-spacing: 0.3px;
+  transition: all 0.2s ease;
+}
+
+.active-filter-badge:hover {
+  background: rgba(99, 102, 241, 0.35);
 }
 
 .progress {
