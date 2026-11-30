@@ -1,6 +1,6 @@
 /**
- * slider.js - Ultra-smooth 60fps+ divider with requestAnimationFrame interpolation
- * Supports pointer tracking, touch, mouse, and inertia smoothing.
+ * slider.js - Ultra-smooth 60fps+ divider with direct dial dragging, pointer capture,
+ * and mouse-transparent overlay to prevent iframe pointer dropouts.
  */
 
 (function () {
@@ -9,6 +9,7 @@
 
     wrappers.forEach((wrapper) => {
       const handle = wrapper.querySelector(".slider-handle");
+      const handleBtn = wrapper.querySelector(".slider-handle-button");
       if (!handle) return;
 
       let isDragging = false;
@@ -16,12 +17,19 @@
       let currentSplit = 50;
       let rafId = null;
 
-      // Smooth interpolation loop using requestAnimationFrame (LERP)
+      // Add overlay layer during drag so iframes do not swallow pointermove events
+      let dragOverlay = wrapper.querySelector(".slider-drag-overlay");
+      if (!dragOverlay) {
+        dragOverlay = document.createElement("div");
+        dragOverlay.className = "slider-drag-overlay";
+        dragOverlay.style.cssText = "position:absolute;inset:0;z-index:99;display:none;cursor:ew-resize;";
+        wrapper.appendChild(dragOverlay);
+      }
+
       function renderLoop() {
-        // Linear interpolation for buttery smoothness: current = current + (target - current) * factor
         const delta = targetSplit - currentSplit;
-        if (Math.abs(delta) > 0.05) {
-          currentSplit += delta * 0.22;
+        if (Math.abs(delta) > 0.04) {
+          currentSplit += delta * 0.28;
           wrapper.style.setProperty("--split", `${currentSplit}%`);
           handle.style.left = `${currentSplit}%`;
           rafId = requestAnimationFrame(renderLoop);
@@ -44,21 +52,37 @@
         const offsetX = clientX - rect.left;
         let percentage = (offsetX / rect.width) * 100;
 
-        // Clamp between 4% and 96%
-        if (percentage < 4) percentage = 4;
-        if (percentage > 96) percentage = 96;
+        if (percentage < 3) percentage = 3;
+        if (percentage > 97) percentage = 97;
 
         targetSplit = percentage;
         triggerRender();
       }
 
-      handle.addEventListener("pointerdown", (e) => {
+      function startDrag(e) {
         isDragging = true;
         handle.classList.add("is-dragging");
         wrapper.classList.add("is-active-drag");
-        handle.setPointerCapture(e.pointerId);
+        dragOverlay.style.display = "block";
+        
+        try {
+          e.target.setPointerCapture(e.pointerId);
+        } catch (err) {}
+        
         e.preventDefault();
-      });
+        e.stopPropagation();
+      }
+
+      // Allow dragging on both the vertical line AND the center circular dial button
+      handle.addEventListener("pointerdown", startDrag);
+      if (handleBtn) {
+        handleBtn.style.pointerEvents = "auto";
+        handleBtn.style.cursor = "grab";
+        handleBtn.addEventListener("pointerdown", (e) => {
+          handleBtn.style.cursor = "grabbing";
+          startDrag(e);
+        });
+      }
 
       window.addEventListener("pointermove", (e) => {
         if (!isDragging) return;
@@ -70,8 +94,11 @@
           isDragging = false;
           handle.classList.remove("is-dragging");
           wrapper.classList.remove("is-active-drag");
+          dragOverlay.style.display = "none";
+          if (handleBtn) handleBtn.style.cursor = "grab";
+          
           try {
-            if (e && e.pointerId) handle.releasePointerCapture(e.pointerId);
+            if (e && e.pointerId) e.target.releasePointerCapture(e.pointerId);
           } catch (err) {}
         }
       }
@@ -79,7 +106,6 @@
       window.addEventListener("pointerup", stopDrag);
       window.addEventListener("pointercancel", stopDrag);
 
-      // Smooth jump when clicking elsewhere on the frame
       wrapper.addEventListener("click", (e) => {
         if (e.target.closest(".slider-handle") || e.target.closest(".layer-badge")) return;
         setTargetFromClientX(e.clientX);
@@ -87,7 +113,6 @@
     });
   }
 
-  // Initialize on DOM load
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initSliders);
   } else {

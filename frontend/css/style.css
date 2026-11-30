@@ -274,8 +274,113 @@ body {
 }
 
 /* ========================================================
-   REFINED BEFORE / AFTER COMPARISON SLIDER & BIG DIAL
+   3D ROTATING BACKGROUND AMBIENT LOGO
    ======================================================== */
+.bg-3d-scene {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 580px;
+  height: 580px;
+  pointer-events: none;
+  z-index: 0;
+  perspective: 1200px;
+  opacity: 0.16;
+  filter: drop-shadow(0 0 45px rgba(99, 102, 241, 0.4));
+}
+
+.rotating-3d-logo {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  animation: rotateLogo3D 24s linear infinite;
+}
+
+@keyframes rotateLogo3D {
+  0% {
+    transform: rotateX(15deg) rotateY(0deg) rotateZ(0deg);
+  }
+  50% {
+    transform: rotateX(-15deg) rotateY(180deg) rotateZ(10deg);
+  }
+  100% {
+    transform: rotateX(15deg) rotateY(360deg) rotateZ(0deg);
+  }
+}
+
+.logo-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3px dashed rgba(99, 102, 241, 0.5);
+  box-shadow: inset 0 0 25px rgba(236, 72, 153, 0.4);
+}
+
+.logo-ring.ring-2 {
+  inset: 50px;
+  border: 2px solid rgba(236, 72, 153, 0.6);
+  transform: rotateX(65deg) rotateY(20deg);
+}
+
+.logo-ring.ring-3 {
+  inset: 100px;
+  border: 2px dotted rgba(6, 182, 212, 0.6);
+  transform: rotateX(-45deg) rotateY(45deg);
+}
+
+.logo-core-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) translateZ(60px);
+  font-size: 8rem;
+  color: #6366f1;
+  text-shadow: 0 0 35px rgba(99, 102, 241, 0.8), 0 0 70px rgba(236, 72, 153, 0.5);
+}
+
+/* Ensure foreground content stays crisp and accessible above 3D scene */
+header, main, footer, .offcanvas, .modal {
+  position: relative;
+  z-index: 1;
+}
+
+/* Theme Palette Selector Chips */
+.theme-palette-chip {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: var(--transition-smooth);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.theme-palette-chip .color-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  box-shadow: 0 0 6px currentColor;
+}
+
+.theme-palette-chip:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+.theme-palette-chip.active {
+  background: rgba(99, 102, 241, 0.25);
+  border-color: var(--accent-primary);
+  color: #fff;
+  box-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
+}
 .comparison-wrapper {
   position: relative;
   width: 100%;

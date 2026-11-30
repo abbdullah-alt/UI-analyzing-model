@@ -93,6 +93,8 @@ const PRESETS = {
 
 const API_BASE_URL = "http://localhost:8000";
 let currentRedesignedHtml = "";
+let currentSelectedTheme = "midnight_slate";
+let currentPresetKey = "cluttered_form";
 
 // Initialize on DOM ready
 $(document).ready(function () {
@@ -108,6 +110,19 @@ function setupEventListeners() {
   $(".preset-chip").on("click", function () {
     const presetKey = $(this).data("preset");
     applyPreset(presetKey);
+  });
+
+  // Color Theme Chips (10 Palettes) - Auto-refreshes immediately without re-scanning
+  $(".theme-palette-chip").on("click", function () {
+    const selectedTheme = $(this).data("theme");
+    if (selectedTheme === currentSelectedTheme) return;
+
+    $(".theme-palette-chip").removeClass("active");
+    $(this).addClass("active");
+    currentSelectedTheme = selectedTheme;
+
+    // Instantly refresh the redesign using the new theme without requiring manual re-audit
+    performUIAudit(false); // false = quiet refresh (no scroll jump)
   });
 
   // Image Upload Preview
@@ -153,6 +168,8 @@ function applyPreset(key) {
   const code = PRESETS[key];
   if (!code) return;
 
+  currentPresetKey = key;
+
   // Active state chip styling
   $(".preset-chip").removeClass("active");
   $(`.preset-chip[data-preset="${key}"]`).addClass("active");
@@ -165,6 +182,9 @@ function applyPreset(key) {
 
   // Update before iframe preview immediately
   updateBeforePreview(code, null);
+
+  // Automatically trigger audit for the newly selected preset so the After redesign matches right away!
+  performUIAudit(false);
 }
 
 function getActiveTone() {
@@ -175,11 +195,12 @@ function getActiveInputMode() {
   return $("#html-tab").hasClass("active") ? "html" : "image";
 }
 
-async function performUIAudit() {
+async function performUIAudit(shouldScroll = true) {
   const tone = getActiveTone();
   const inputMode = getActiveInputMode();
   const formData = new FormData();
   formData.append("tone", tone);
+  formData.append("theme", currentSelectedTheme);
 
   let rawHtml = null;
   let imageFile = null;
@@ -187,14 +208,14 @@ async function performUIAudit() {
   if (inputMode === "html") {
     rawHtml = $("#ui-html-input").val().trim();
     if (!rawHtml) {
-      alert("Please paste HTML code or choose a demo preset.");
+      if (shouldScroll) alert("Please paste HTML code or choose a demo preset.");
       return;
     }
     formData.append("html_code", rawHtml);
   } else {
     const fileInput = document.getElementById("ui-image-input");
     if (!fileInput.files || fileInput.files.length === 0) {
-      alert("Please select an image file to upload.");
+      if (shouldScroll) alert("Please select an image file to upload.");
       return;
     }
     imageFile = fileInput.files[0];
@@ -220,17 +241,21 @@ async function performUIAudit() {
     renderAuditResults(data);
     saveAuditToHistory(tone, inputMode, data);
 
-    // Smoothly scroll down to the Grand Before/After Studio so the user sees the transformation
-    const studioSection = document.getElementById("studio-section");
-    if (studioSection) {
-      setTimeout(() => {
-        studioSection.scrollIntoView({ behavior: "smooth", block: "start" });
-      }, 350);
+    // Smoothly scroll down to the Grand Before/After Studio if user submitted manually
+    if (shouldScroll) {
+      const studioSection = document.getElementById("studio-section");
+      if (studioSection) {
+        setTimeout(() => {
+          studioSection.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 350);
+      }
     }
 
   } catch (error) {
     console.error("Audit error:", error);
-    alert(`Could not complete UI audit: ${error.message}\nMake sure the FastAPI backend is running at ${API_BASE_URL}`);
+    if (shouldScroll) {
+      alert(`Could not complete UI audit: ${error.message}\nMake sure the FastAPI backend is running at ${API_BASE_URL}`);
+    }
   } finally {
     toggleLoading(false);
   }
