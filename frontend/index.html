@@ -27,17 +27,13 @@
         </div>
       </div>
 
-      <!-- Center: Navigation Links & Tone Switcher -->
+      <!-- Quick Scroll Navigation & Tone Switcher -->
       <div class="d-flex align-items-center gap-3">
-        <div class="d-flex align-items-center gap-2">
-          <a href="index.html" class="nav-pill-link active">
-            <i class="bi bi-speedometer2 me-1"></i> Audit Dashboard
-          </a>
-          <a href="studio.html" class="nav-pill-link">
-            <i class="bi bi-layout-split me-1"></i> Fullscreen Studio
-          </a>
-        </div>
+        <a href="#studio-section" class="nav-pill-link">
+          <i class="bi bi-arrow-down-circle me-1"></i> Jump to Before/After Studio
+        </a>
 
+        <!-- Tone Selector -->
         <div class="tone-selector d-flex align-items-center gap-2 bg-dark bg-opacity-50 p-1 rounded-pill border border-secondary border-opacity-25">
           <span class="small text-secondary ps-2 pe-1"><i class="bi bi-sliders me-1"></i> Tone:</span>
           <input type="radio" class="btn-check" name="roast-tone" id="tone-constructive" value="constructive" checked autocomplete="off">
@@ -62,15 +58,15 @@
     </div>
   </header>
 
-  <!-- Main Content Layout -->
+  <!-- Main Unified Vertical Layout -->
   <main class="container-fluid px-lg-5 mb-5">
-    <div class="row g-4">
+    
+    <!-- TOP SECTION: Side-by-side Input Zone & UX Scorecard -->
+    <div class="row g-4 mb-5">
 
-      <!-- LEFT COLUMN: Input Zone & UX Scorecard -->
-      <div class="col-12 col-xl-5 d-flex flex-column gap-4">
-
-        <!-- Input & Preset Card -->
-        <section class="glass-panel p-4">
+      <!-- COLUMN 1: Input & Presets Zone -->
+      <div class="col-12 col-lg-6">
+        <section class="glass-panel p-4 h-100 d-flex flex-column">
           <div class="d-flex align-items-center justify-content-between mb-3">
             <h2 class="h6 fw-bold mb-0 text-light"><i class="bi bi-input-cursor-text text-primary me-2"></i>Target UI Input</h2>
             <span class="badge bg-primary bg-opacity-20 text-primary border border-primary border-opacity-25">Step 1</span>
@@ -78,9 +74,9 @@
 
           <!-- 1-Click Demo Presets -->
           <div class="mb-3">
-            <label class="small text-secondary mb-2 d-block">Quick Demo Presets:</label>
+            <label class="small text-secondary mb-2 d-block">Quick Demo Presets (1-Click Test):</label>
             <div class="d-flex flex-wrap gap-2">
-              <button class="preset-chip" data-preset="cluttered_form">
+              <button class="preset-chip active" data-preset="cluttered_form">
                 <i class="bi bi-file-earmark-break me-1"></i> 2008 Cluttered Form
               </button>
               <button class="preset-chip" data-preset="low_contrast">
@@ -106,20 +102,20 @@
             </li>
           </ul>
 
-          <div class="tab-content" id="inputTabsContent">
+          <div class="tab-content flex-grow-1" id="inputTabsContent">
             <!-- HTML/CSS Tab -->
-            <div class="tab-pane fade show active" id="html-panel" role="tabpanel">
-              <textarea id="ui-html-input" class="form-control bg-dark border-secondary text-light font-monospace" rows="7" placeholder="Paste dirty, unstyled, or broken HTML/CSS markup here..."></textarea>
+            <div class="tab-pane fade show active h-100" id="html-panel" role="tabpanel">
+              <textarea id="ui-html-input" class="form-control bg-dark border-secondary text-light font-monospace h-100" style="min-height: 220px;" rows="9" placeholder="Paste dirty, unstyled, or broken HTML/CSS markup here..."></textarea>
             </div>
 
             <!-- Screenshot Upload Tab -->
             <div class="tab-pane fade" id="image-panel" role="tabpanel">
-              <div class="p-4 border border-dashed border-secondary rounded-3 text-center bg-dark bg-opacity-50">
+              <div class="p-4 border border-dashed border-secondary rounded-3 text-center bg-dark bg-opacity-50 h-100 d-flex flex-column justify-content-center align-items-center">
                 <i class="bi bi-cloud-arrow-up fs-1 text-secondary mb-2"></i>
                 <p class="small text-secondary mb-2">Upload a PNG, JPG, or WebP screenshot of any UI</p>
-                <input class="form-control form-control-sm bg-dark border-secondary text-light" type="file" id="ui-image-input" accept="image/*">
+                <input class="form-control form-control-sm bg-dark border-secondary text-light w-75" type="file" id="ui-image-input" accept="image/*">
                 <div id="image-preview-wrapper" class="mt-3 d-none">
-                  <img id="image-upload-preview" src="" alt="Screenshot preview" class="img-fluid rounded border border-secondary" style="max-height: 160px;">
+                  <img id="image-upload-preview" src="" alt="Screenshot preview" class="img-fluid rounded border border-secondary" style="max-height: 140px;">
                 </div>
               </div>
             </div>
@@ -133,9 +129,11 @@
             </button>
           </div>
         </section>
+      </div>
 
-        <!-- UX Scorecard & Critiques Card -->
-        <section class="glass-panel p-4">
+      <!-- COLUMN 2: UX Scorecard & Critiques Card -->
+      <div class="col-12 col-lg-6">
+        <section class="glass-panel p-4 h-100 d-flex flex-column">
           <div class="d-flex align-items-center justify-content-between mb-4">
             <h2 class="h6 fw-bold mb-0 text-light"><i class="bi bi-speedometer2 text-info me-2"></i>UX Scorecard & Roasts</h2>
             <span class="badge bg-info bg-opacity-20 text-info border border-info border-opacity-25">Step 2</span>
@@ -157,7 +155,7 @@
                     <span class="text-secondary">Contrast</span>
                     <span id="score-contrast-val" class="fw-bold">--%</span>
                   </div>
-                  <div class="progress" style="height: 6px;">
+                  <div class="progress" style="height: 7px;">
                     <div id="bar-contrast" class="progress-bar bg-primary" role="progressbar" style="width: 0%"></div>
                   </div>
                 </div>
@@ -168,7 +166,7 @@
                     <span class="text-secondary">Visual Hierarchy</span>
                     <span id="score-hierarchy-val" class="fw-bold">--%</span>
                   </div>
-                  <div class="progress" style="height: 6px;">
+                  <div class="progress" style="height: 7px;">
                     <div id="bar-hierarchy" class="progress-bar bg-info" role="progressbar" style="width: 0%"></div>
                   </div>
                 </div>
@@ -179,7 +177,7 @@
                     <span class="text-secondary">Spacing & Padding</span>
                     <span id="score-spacing-val" class="fw-bold">--%</span>
                   </div>
-                  <div class="progress" style="height: 6px;">
+                  <div class="progress" style="height: 7px;">
                     <div id="bar-spacing" class="progress-bar bg-warning" role="progressbar" style="width: 0%"></div>
                   </div>
                 </div>
@@ -190,7 +188,7 @@
                     <span class="text-secondary">Responsiveness</span>
                     <span id="score-responsiveness-val" class="fw-bold">--%</span>
                   </div>
-                  <div class="progress" style="height: 6px;">
+                  <div class="progress" style="height: 7px;">
                     <div id="bar-responsiveness" class="progress-bar bg-success" role="progressbar" style="width: 0%"></div>
                   </div>
                 </div>
@@ -200,38 +198,45 @@
 
           <!-- Critiques List -->
           <h3 class="h6 fw-bold text-light mb-3">Design Flaws & Actionable Fixes</h3>
-          <div id="critiques-container" class="d-flex flex-column gap-3">
+          <div id="critiques-container" class="d-flex flex-column gap-3 flex-grow-1 overflow-auto" style="max-height: 290px;">
             <div class="text-center py-4 text-secondary small">
               <i class="bi bi-chat-square-dots fs-3 d-block mb-2 text-muted"></i>
-              Select a preset or paste your HTML to trigger an audit critique.
+              Select a preset or click <strong>Analyze & Redesign</strong> to view the live design roast.
             </div>
           </div>
         </section>
-
       </div>
 
-      <!-- RIGHT COLUMN: Live Before/After Redesign Studio -->
-      <div class="col-12 col-xl-7 d-flex flex-column gap-4">
-        <section class="glass-panel p-4 h-100 d-flex flex-column">
-          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    </div>
+
+    <!-- BOTTOM FULL-WIDTH SECTION: Grand Before / After Studio -->
+    <div class="row" id="studio-section">
+      <div class="col-12">
+        <section class="glass-panel p-4 p-lg-5">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
             <div>
-              <h2 class="h6 fw-bold mb-0 text-light"><i class="bi bi-layout-split text-success me-2"></i>Live Before / After Studio</h2>
-              <span class="text-secondary small">Drag handle left or right to inspect redesign</span>
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="badge bg-success bg-opacity-20 text-success border border-success border-opacity-25 px-2 py-1">Step 3</span>
+                <h2 class="h5 fw-bold mb-0 text-light"><i class="bi bi-layout-split text-success me-2"></i>Live Before & After Studio</h2>
+              </div>
+              <p class="text-secondary small mb-0">Drag the large holographic center divider smoothly left or right to reveal the full redesign</p>
             </div>
+            
             <div class="d-flex align-items-center gap-2">
-              <a href="studio.html" class="btn btn-sm btn-outline-light rounded-pill px-3">
-                <i class="bi bi-arrows-fullscreen me-1"></i> Open Studio Page
-              </a>
-              <button id="view-code-btn" class="btn btn-sm btn-outline-info rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#codeModal" disabled>
-                <i class="bi bi-code-square me-1"></i> View & Copy HTML
+              <button id="view-code-btn" class="btn btn-gradient rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#codeModal" disabled>
+                <i class="bi bi-code-square me-1"></i> View & Copy Clean HTML
               </button>
             </div>
           </div>
 
-          <!-- Split Screen Slider Frame -->
-          <div class="comparison-wrapper flex-grow-1" id="comparison-box" style="--split: 50%;">
-            <span class="layer-badge badge-before">Original (Before)</span>
-            <span class="layer-badge badge-after">Redesign (After)</span>
+          <!-- Big Split Screen Slider Frame -->
+          <div class="comparison-wrapper grand-studio" id="comparison-box" style="--split: 50%;">
+            <span class="layer-badge badge-before">
+              <i class="bi bi-exclamation-triangle me-1"></i> Original (Before)
+            </span>
+            <span class="layer-badge badge-after">
+              <i class="bi bi-stars me-1"></i> Redesign (After)
+            </span>
 
             <!-- Before Layer (Top with Clip Path) -->
             <div class="comparison-layer before-layer" id="before-layer">
@@ -244,21 +249,21 @@
               <iframe id="after-iframe" title="Redesigned UI" sandbox="allow-scripts"></iframe>
             </div>
 
-            <!-- Draggable Divider Handle with Holographic Pulse Dial -->
+            <!-- Large, Distinctive Draggable Divider Handle -->
             <div class="slider-handle" id="slider-handle">
-              <div class="slider-handle-button" title="Drag to compare">
+              <div class="slider-handle-button" title="Drag to compare before and after">
                 <div class="slider-symbol-icon">
-                  <i class="bi bi-chevron-left"></i>
+                  <i class="bi bi-chevron-double-left fs-6"></i>
                   <span class="pulse-dot"></span>
-                  <i class="bi bi-chevron-right"></i>
+                  <i class="bi bi-chevron-double-right fs-6"></i>
                 </div>
               </div>
             </div>
           </div>
         </section>
       </div>
-
     </div>
+
   </main>
 
   <!-- Code Preview Modal -->

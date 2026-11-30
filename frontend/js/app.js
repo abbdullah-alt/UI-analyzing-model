@@ -212,6 +212,14 @@ async function performUIAudit() {
     renderAuditResults(data);
     saveAuditToHistory(tone, inputMode, data);
 
+    // Smoothly scroll down to the Grand Before/After Studio so the user sees the transformation
+    const studioSection = document.getElementById("studio-section");
+    if (studioSection) {
+      setTimeout(() => {
+        studioSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 350);
+    }
+
   } catch (error) {
     console.error("Audit error:", error);
     alert(`Could not complete UI audit: ${error.message}\nMake sure the FastAPI backend is running at ${API_BASE_URL}`);
