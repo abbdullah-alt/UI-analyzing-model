@@ -378,30 +378,37 @@ function renderAuditResults(data) {
 
       // Render line number badge and offending snippet if present
       const lineBadge = item.line_number 
-        ? `<span class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-50 font-monospace me-1"><i class="bi bi-geo-alt me-1"></i>Line ${item.line_number}</span>`
+        ? `<span class="badge bg-danger bg-opacity-20 text-danger border border-danger border-opacity-40 font-monospace rounded-pill px-2 py-1"><i class="bi bi-geo-alt-fill me-1"></i>Line ${item.line_number}</span>`
         : "";
 
       const snippetBlock = item.code_snippet
-        ? `<div class="mb-2 p-1 px-2 rounded bg-dark border border-danger border-opacity-25 font-monospace text-warning small" style="font-size: 0.76rem; overflow-x: auto;">
+        ? `<div class="mb-3 code-snippet-box">
+             <div class="small text-secondary mb-1" style="font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.5px;">Offending Code Snippet:</div>
              <code>${$('<div>').text(item.code_snippet).html()}</code>
            </div>`
         : "";
 
       const card = $(`
-        <div class="critique-card glass-panel p-3 ${severityClass}" style="animation-delay: ${index * 0.12}s;">
+        <div class="critique-card ${severityClass}" style="animation-delay: ${index * 0.12}s;">
           <div class="d-flex align-items-center justify-content-between mb-2">
-            <span class="small fw-bold text-light">
-              <i class="bi bi-tag-fill me-1 text-primary"></i> ${item.category}
+            <span class="fw-bold text-light d-flex align-items-center gap-2">
+              <span class="p-1 rounded-circle bg-primary bg-opacity-20 text-primary d-inline-flex align-items-center justify-content-center" style="width: 26px; height: 26px;">
+                <i class="bi bi-tag-fill" style="font-size: 0.75rem;"></i>
+              </span>
+              ${item.category}
             </span>
-            <div class="d-flex align-items-center gap-1">
+            <div class="d-flex align-items-center gap-2">
               ${lineBadge}
-              <span class="badge ${badgeBg} rounded-pill shadow-sm" style="font-size: 0.72rem; padding: 0.35rem 0.65rem;">${item.severity}</span>
+              <span class="badge ${badgeBg} rounded-pill shadow-sm" style="font-size: 0.74rem; padding: 0.4rem 0.75rem;">${item.severity}</span>
             </div>
           </div>
           ${snippetBlock}
-          <p class="text-light small mb-2 fst-italic">"${item.roast}"</p>
-          <div class="p-2 rounded-3 bg-dark bg-opacity-75 border border-secondary border-opacity-25 small text-secondary">
-            <strong class="text-info"><i class="bi bi-wrench-adjustable me-1"></i>Actionable Fix:</strong> ${item.fix}
+          <p class="text-light small mb-3 fst-italic" style="line-height: 1.55;">"${item.roast}"</p>
+          <div class="fix-box-container small text-secondary">
+            <div class="fw-bold text-info mb-1 d-flex align-items-center gap-1">
+              <i class="bi bi-wrench-adjustable-circle-fill"></i> Actionable Recommendation:
+            </div>
+            <div class="text-light opacity-90">${item.fix}</div>
           </div>
         </div>
       `);
