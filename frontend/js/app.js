@@ -172,8 +172,8 @@ function setupEventListeners() {
     performUIAudit();
   });
 
-  // Copy Code to Clipboard
-  $("#copy-code-btn").on("click", function () {
+  // Copy Code to Clipboard (Header & Footer buttons)
+  $("#copy-code-btn, #copy-code-btn-bottom").on("click", function () {
     if (!currentRedesignedHtml) return;
 
     navigator.clipboard.writeText(currentRedesignedHtml).then(() => {
