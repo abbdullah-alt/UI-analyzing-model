@@ -357,23 +357,54 @@ body {
   transform: translateY(-1px);
 }
 
-/* Custom scrollbar for critiques stream */
+/* Custom scrollbar and rounded container for critiques stream */
+.critiques-scroll-stream {
+  border-radius: 18px;
+  background: rgba(0, 0, 0, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 0.75rem;
+}
+
+[data-bs-theme="light"] .critiques-scroll-stream {
+  background: rgba(0, 0, 0, 0.03);
+  border-color: rgba(0, 0, 0, 0.06);
+}
+
 .critiques-scroll-stream::-webkit-scrollbar {
-  width: 6px;
+  width: 7px;
 }
 
 .critiques-scroll-stream::-webkit-scrollbar-track {
-  background: rgba(0, 0, 0, 0.15);
-  border-radius: 10px;
+  background: transparent;
+  border-radius: 12px;
+  margin: 6px 0;
 }
 
 .critiques-scroll-stream::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
-  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 12px;
 }
 
 .critiques-scroll-stream::-webkit-scrollbar-thumb:hover {
   background: var(--accent-primary);
+}
+
+/* High-Visibility Monospace Line Number Badge */
+.line-number-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #dc2626 !important;
+  color: #ffffff !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-weight: 700;
+  font-size: 0.76rem;
+  letter-spacing: 0.5px;
+  padding: 0.35rem 0.75rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 0 12px rgba(220, 38, 38, 0.6);
+  white-space: nowrap;
 }
 
 #flaw-filters button.active {

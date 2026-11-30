@@ -432,8 +432,9 @@ function renderFilteredCritiques() {
         item.severity === "Critical" ? "bg-danger" :
         item.severity === "Moderate" ? "bg-warning text-dark" : "bg-info text-dark";
 
-      const lineBadge = item.line_number 
-        ? `<span class="badge bg-danger bg-opacity-20 text-danger border border-danger border-opacity-40 font-monospace rounded-pill px-2 py-1"><i class="bi bi-geo-alt-fill me-1"></i>Line ${item.line_number}</span>`
+      // High-visibility Line number badge
+      const lineBadge = (item.line_number !== null && item.line_number !== undefined)
+        ? `<span class="line-number-pill"><i class="bi bi-geo-alt-fill"></i> Line ${item.line_number}</span>`
         : "";
 
       const snippetBlock = item.code_snippet
