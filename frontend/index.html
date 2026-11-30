@@ -191,75 +191,104 @@
         </section>
       </div>
 
-      <!-- COLUMN 2: UX Scorecard & Critiques Card -->
+      <!-- COLUMN 2: UX Scorecard & Critiques Card (Remade Step 2) -->
       <div class="col-12 col-lg-6">
-        <section class="glass-panel p-4 h-100 d-flex flex-column">
-          <div class="d-flex align-items-center justify-content-between mb-4">
-            <h2 class="h6 fw-bold mb-0 text-light"><i class="bi bi-speedometer2 text-info me-2"></i>UX Scorecard & Roasts</h2>
-            <span class="badge bg-info bg-opacity-20 text-info border border-info border-opacity-25">Step 2</span>
-          </div>
-
-          <!-- Overall Score & Progress Bars -->
-          <div class="row align-items-center g-3 mb-4">
-            <div class="col-auto">
-              <div class="score-badge-lg" id="overall-score-badge">
-                <span id="overall-score">--</span>
-                <span class="small text-secondary" style="font-size: 0.65rem; font-weight: normal; margin-top: -6px;">SCORE</span>
-              </div>
+        <section class="glass-panel p-4 h-100 d-flex flex-column step-2-container">
+          
+          <!-- Step 2 Header with Status Pill -->
+          <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom border-secondary border-opacity-25">
+            <div class="d-flex align-items-center gap-2">
+              <span class="badge bg-info bg-opacity-20 text-info border border-info border-opacity-30 rounded-pill px-3 py-1 fw-bold">Step 2</span>
+              <h2 class="h6 fw-bold mb-0 text-light"><i class="bi bi-shield-check text-info me-2"></i>Design Health & Audit Matrix</h2>
             </div>
-            <div class="col">
-              <div class="d-flex flex-column gap-2">
-                <!-- Contrast -->
-                <div>
-                  <div class="d-flex justify-content-between small mb-1">
-                    <span class="text-secondary">Contrast</span>
-                    <span id="score-contrast-val" class="fw-bold">--%</span>
-                  </div>
-                  <div class="progress" style="height: 7px;">
-                    <div id="bar-contrast" class="progress-bar bg-primary" role="progressbar" style="width: 0%"></div>
-                  </div>
-                </div>
-
-                <!-- Hierarchy -->
-                <div>
-                  <div class="d-flex justify-content-between small mb-1">
-                    <span class="text-secondary">Visual Hierarchy</span>
-                    <span id="score-hierarchy-val" class="fw-bold">--%</span>
-                  </div>
-                  <div class="progress" style="height: 7px;">
-                    <div id="bar-hierarchy" class="progress-bar bg-info" role="progressbar" style="width: 0%"></div>
-                  </div>
-                </div>
-
-                <!-- Spacing -->
-                <div>
-                  <div class="d-flex justify-content-between small mb-1">
-                    <span class="text-secondary">Spacing & Padding</span>
-                    <span id="score-spacing-val" class="fw-bold">--%</span>
-                  </div>
-                  <div class="progress" style="height: 7px;">
-                    <div id="bar-spacing" class="progress-bar bg-warning" role="progressbar" style="width: 0%"></div>
-                  </div>
-                </div>
-
-                <!-- Responsiveness -->
-                <div>
-                  <div class="d-flex justify-content-between small mb-1">
-                    <span class="text-secondary">Responsiveness</span>
-                    <span id="score-responsiveness-val" class="fw-bold">--%</span>
-                  </div>
-                  <div class="progress" style="height: 7px;">
-                    <div id="bar-responsiveness" class="progress-bar bg-success" role="progressbar" style="width: 0%"></div>
-                  </div>
-                </div>
-              </div>
+            <div id="audit-health-pill" class="badge bg-secondary bg-opacity-25 text-light border border-secondary border-opacity-25 rounded-pill px-3 py-1">
+              <i class="bi bi-cpu me-1"></i> Awaiting Audit
             </div>
           </div>
 
-          <!-- Critiques List -->
-          <h3 class="h6 fw-bold text-light mb-3">Design Flaws & Actionable Fixes</h3>
-          <div id="critiques-container" class="d-flex flex-column gap-3 flex-grow-1 overflow-auto" style="max-height: 290px;">
-            <div class="text-center py-4 text-secondary small">
+          <!-- Hero Bento Score Banner -->
+          <div class="bento-score-hero p-3 mb-3 rounded-4">
+            <div class="row align-items-center g-3">
+              <!-- Radial Circular Gauge -->
+              <div class="col-auto">
+                <div class="radial-gauge-container">
+                  <svg class="radial-gauge-svg" viewBox="0 0 100 100">
+                    <circle class="gauge-track" cx="50" cy="50" r="42"></circle>
+                    <circle id="gauge-fill-circle" class="gauge-fill" cx="50" cy="50" r="42" style="stroke-dasharray: 264; stroke-dashoffset: 264;"></circle>
+                  </svg>
+                  <div class="gauge-center-content">
+                    <span id="overall-score" class="gauge-score-number">--</span>
+                    <span class="gauge-score-label">OVERALL</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 4 Micro Grid Metric Cards -->
+              <div class="col">
+                <div class="row g-2">
+                  <div class="col-6">
+                    <div class="metric-mini-tile p-2 rounded-3">
+                      <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="small text-secondary"><i class="bi bi-circle-half me-1 text-primary"></i>Contrast</span>
+                        <span id="score-contrast-val" class="fw-bold small">--%</span>
+                      </div>
+                      <div class="progress" style="height: 5px;">
+                        <div id="bar-contrast" class="progress-bar bg-primary" role="progressbar" style="width: 0%"></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-6">
+                    <div class="metric-mini-tile p-2 rounded-3">
+                      <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="small text-secondary"><i class="bi bi-distribute-vertical me-1 text-info"></i>Hierarchy</span>
+                        <span id="score-hierarchy-val" class="fw-bold small">--%</span>
+                      </div>
+                      <div class="progress" style="height: 5px;">
+                        <div id="bar-hierarchy" class="progress-bar bg-info" role="progressbar" style="width: 0%"></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-6">
+                    <div class="metric-mini-tile p-2 rounded-3">
+                      <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="small text-secondary"><i class="bi bi-aspect-ratio me-1 text-warning"></i>Spacing</span>
+                        <span id="score-spacing-val" class="fw-bold small">--%</span>
+                      </div>
+                      <div class="progress" style="height: 5px;">
+                        <div id="bar-spacing" class="progress-bar bg-warning" role="progressbar" style="width: 0%"></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-6">
+                    <div class="metric-mini-tile p-2 rounded-3">
+                      <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="small text-secondary"><i class="bi bi-phone me-1 text-success"></i>Responsive</span>
+                        <span id="score-responsiveness-val" class="fw-bold small">--%</span>
+                      </div>
+                      <div class="progress" style="height: 5px;">
+                        <div id="bar-responsiveness" class="progress-bar bg-success" role="progressbar" style="width: 0%"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Flaw Filtering Nav Tabs -->
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+            <h3 class="h6 fw-bold text-light mb-0"><i class="bi bi-bug text-danger me-1"></i>Detected Flaws & Fixes</h3>
+            <div class="btn-group btn-group-sm rounded-pill p-1 bg-dark bg-opacity-50 border border-secondary border-opacity-25" role="group" id="flaw-filters">
+              <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill active border-0 px-2 py-0" data-filter="all">All</button>
+              <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill border-0 px-2 py-0" data-filter="Critical">Critical</button>
+              <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill border-0 px-2 py-0" data-filter="Moderate">Moderate</button>
+              <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill border-0 px-2 py-0" data-filter="Polish">Polish</button>
+            </div>
+          </div>
+
+          <!-- Dynamic Critiques Scroll Stream -->
+          <div id="critiques-container" class="critiques-scroll-stream flex-grow-1 overflow-auto pe-1" style="max-height: 310px;">
+            <div class="text-center py-5 text-secondary small">
               <i class="bi bi-chat-square-dots fs-3 d-block mb-2 text-muted"></i>
               Select a preset or click <strong>Analyze & Redesign</strong> to view the live design roast.
             </div>

@@ -101,6 +101,7 @@ $(document).ready(function () {
   initThemeMode();
   loadAuditHistory();
   setupEventListeners();
+  setupFlawFilters();
 
   // Load first preset by default
   applyPreset("cluttered_form");
@@ -371,32 +372,58 @@ function animateScoreCounter(targetScore) {
   requestAnimationFrame(updateCounter);
 }
 
-function renderAuditResults(data) {
-  // 1. Overall Score with Smooth Number Counter Animation
-  animateScoreCounter(data.overall_score);
-  const badge = $("#overall-score-badge");
-  badge.removeClass("border-danger border-warning border-success text-danger text-warning text-success");
-  
-  if (data.overall_score >= 80) {
-    badge.addClass("border-success text-success");
-  } else if (data.overall_score >= 50) {
-    badge.addClass("border-warning text-warning");
+let currentCritiquesList = [];
+let currentFilterSeverity = "all";
+
+// Setup flaw filtering
+function setupFlawFilters() {
+  $("#flaw-filters button").on("click", function () {
+    $("#flaw-filters button").removeClass("active");
+    $(this).addClass("active");
+    currentFilterSeverity = $(this).data("filter");
+    renderFilteredCritiques();
+  });
+}
+
+function updateRadialGauge(score) {
+  const circle = document.getElementById("gauge-fill-circle");
+  if (!circle) return;
+
+  const circumference = 2 * Math.PI * 42; // ~263.89
+  const offset = circumference - (score / 100) * circumference;
+
+  circle.style.strokeDasharray = `${circumference}`;
+  circle.style.strokeDashoffset = `${offset}`;
+
+  // Update stroke color based on health threshold
+  if (score >= 80) {
+    circle.style.stroke = "#10b981";
+    $("#overall-score").css("color", "#10b981");
+    $("#audit-health-pill").html('<i class="bi bi-shield-fill-check text-success me-1"></i> Excellent Health')
+      .removeClass("bg-secondary bg-warning bg-danger").addClass("bg-success bg-opacity-20 text-success border-success");
+  } else if (score >= 50) {
+    circle.style.stroke = "#f59e0b";
+    $("#overall-score").css("color", "#f59e0b");
+    $("#audit-health-pill").html('<i class="bi bi-exclamation-triangle-fill text-warning me-1"></i> Moderate Flaws')
+      .removeClass("bg-secondary bg-success bg-danger").addClass("bg-warning bg-opacity-20 text-warning border-warning");
   } else {
-    badge.addClass("border-danger text-danger");
+    circle.style.stroke = "#ef4444";
+    $("#overall-score").css("color", "#ef4444");
+    $("#audit-health-pill").html('<i class="bi bi-radioactive text-danger me-1"></i> Critical Rework Needed')
+      .removeClass("bg-secondary bg-success bg-warning").addClass("bg-danger bg-opacity-20 text-danger border-danger");
   }
+}
 
-  // 2. Individual Category Scores & Progress Bars
-  updateProgressBar("contrast", data.scores.contrast || 0);
-  updateProgressBar("hierarchy", data.scores.hierarchy || 0);
-  updateProgressBar("spacing", data.scores.spacing || 0);
-  updateProgressBar("responsiveness", data.scores.responsiveness || 0);
-
-  // 3. Render Critiques with staggered animation delay
+function renderFilteredCritiques() {
   const container = $("#critiques-container");
   container.empty();
 
-  if (data.critiques && data.critiques.length > 0) {
-    data.critiques.forEach((item, index) => {
+  const filtered = currentFilterSeverity === "all"
+    ? currentCritiquesList
+    : currentCritiquesList.filter(c => c.severity.toLowerCase() === currentFilterSeverity.toLowerCase());
+
+  if (filtered && filtered.length > 0) {
+    filtered.forEach((item, index) => {
       const severityClass = 
         item.severity === "Critical" ? "border-critical" :
         item.severity === "Moderate" ? "border-moderate" : "border-polish";
@@ -405,7 +432,6 @@ function renderAuditResults(data) {
         item.severity === "Critical" ? "bg-danger" :
         item.severity === "Moderate" ? "bg-warning text-dark" : "bg-info text-dark";
 
-      // Render line number badge and offending snippet if present
       const lineBadge = item.line_number 
         ? `<span class="badge bg-danger bg-opacity-20 text-danger border border-danger border-opacity-40 font-monospace rounded-pill px-2 py-1"><i class="bi bi-geo-alt-fill me-1"></i>Line ${item.line_number}</span>`
         : "";
@@ -444,13 +470,29 @@ function renderAuditResults(data) {
       container.append(card);
     });
   } else {
-    container.html('<div class="p-3 text-center text-secondary small">No critical design flaws found. Outstanding work!</div>');
+    container.html('<div class="p-4 text-center text-secondary small"><i class="bi bi-check2-circle fs-3 d-block text-success mb-2"></i>No flaws found in this category!</div>');
   }
+}
+
+function renderAuditResults(data) {
+  // 1. Overall Score with Smooth Number Counter Animation and Radial Gauge Ring
+  animateScoreCounter(data.overall_score);
+  updateRadialGauge(data.overall_score);
+
+  // 2. Individual Category Scores & Progress Bars
+  updateProgressBar("contrast", data.scores.contrast || 0);
+  updateProgressBar("hierarchy", data.scores.hierarchy || 0);
+  updateProgressBar("spacing", data.scores.spacing || 0);
+  updateProgressBar("responsiveness", data.scores.responsiveness || 0);
+
+  // 3. Store critiques & render with active filter
+  currentCritiquesList = data.critiques || [];
+  renderFilteredCritiques();
 
   // 4. Update Redesigned (After) Preview
   currentRedesignedHtml = data.redesigned_html || "";
   const afterIframe = document.getElementById("after-iframe");
-  afterIframe.srcdoc = currentRedesignedHtml;
+  if (afterIframe) afterIframe.srcdoc = currentRedesignedHtml;
 
   // 5. Enable and populate Code Modal
   $("#clean-code-display").text(currentRedesignedHtml);
