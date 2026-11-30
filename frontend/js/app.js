@@ -139,6 +139,14 @@ function setupEventListeners() {
       console.error("Clipboard copy failed:", err);
     });
   });
+
+  // Clear Audit History
+  $("#clear-history-btn").on("click", function () {
+    if (confirm("Are you sure you want to clear your audit history?")) {
+      localStorage.removeItem("ui_roast_history");
+      loadAuditHistory();
+    }
+  });
 }
 
 function applyPreset(key) {

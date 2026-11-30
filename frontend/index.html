@@ -291,11 +291,16 @@
 
   <!-- Offcanvas History Drawer -->
   <div class="offcanvas offcanvas-end glass-panel text-light" tabindex="-1" id="historyOffcanvas" aria-labelledby="historyOffcanvasLabel">
-    <div class="offcanvas-header border-bottom border-secondary border-opacity-25">
-      <h5 class="offcanvas-title h6" id="historyOffcanvasLabel">
+    <div class="offcanvas-header border-bottom border-secondary border-opacity-25 d-flex justify-content-between align-items-center">
+      <h5 class="offcanvas-title h6 mb-0" id="historyOffcanvasLabel">
         <i class="bi bi-clock-history text-primary me-2"></i>Audit History (Last 5)
       </h5>
-      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+      <div class="d-flex align-items-center gap-2">
+        <button id="clear-history-btn" class="btn btn-sm btn-outline-danger rounded-pill px-2 py-0" style="font-size: 0.75rem;" title="Clear all saved audit history">
+          <i class="bi bi-trash3 me-1"></i> Clear
+        </button>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+      </div>
     </div>
     <div class="offcanvas-body">
       <div id="history-items-container" class="d-flex flex-column gap-3">
