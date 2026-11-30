@@ -107,7 +107,3 @@ Then visit `http://127.0.0.1:5500/frontend/`.
 - **Responsive Slider:** Smooth pointer tracking with clamped percentage bounds (5%–95%).
 - **Code Export:** Preview and copy clean, semantic HTML with a single click.
 
----
-
-## 📄 License
-This project is open source and available under the [MIT License](LICENSE).
