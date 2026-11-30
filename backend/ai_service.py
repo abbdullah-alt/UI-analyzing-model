@@ -6,49 +6,58 @@ from schemas import UIAuditResponse, CritiqueItem
 
 load_dotenv()
 
-def get_mock_audit(tone: str = "constructive") -> UIAuditResponse:
+def get_mock_audit(tone: str = "constructive", html_code: Optional[str] = None) -> UIAuditResponse:
     is_brutal = tone.lower() == "brutal"
+    has_code = bool(html_code and html_code.strip())
     
     critiques = [
         CritiqueItem(
             category="Contrast",
             severity="Critical",
+            line_number=4 if has_code else None,
+            code_snippet="body { background-color: #ff00ea; ... }" if has_code else None,
             roast=(
-                "Your light gray text on a white background is practically invisible. Are you trying to hide your content from users, or just giving them a free eye exam?"
+                "Your clashing neon magenta background burns the retina. Are you trying to blind your users or just giving them a free eye exam?"
                 if is_brutal else
-                "Text contrast ratio is currently below 2.5:1, failing WCAG AA accessibility standards and making content difficult to read."
+                "Text contrast ratio is far below WCAG AA accessibility standards, making text difficult or painful to read."
             ),
-            fix="Increase contrast to at least 4.5:1 using text-dark (#212529) or high-contrast slate (#0f172a) against light backgrounds."
+            fix="Set a high-contrast dark theme background like #0f172a or neutral light background (#f8fafc) with at least 4.5:1 text contrast."
         ),
         CritiqueItem(
             category="Hierarchy",
             severity="Critical",
+            line_number=14 if has_code else None,
+            code_snippet="<marquee>*** SIGN UP NOW FOR FREE PRIZES 2008 ***</marquee>" if has_code else None,
             roast=(
-                "Every element is screaming for attention with identical font sizes and competing neon colors. There's zero visual order here—it feels like a 2005 MySpace page."
+                "A moving <marquee> tag and unstyled fonts screaming for attention? This feels like a 2005 MySpace page. Visual hierarchy is completely absent."
                 if is_brutal else
-                "Headings, labels, and helper text share similar font weights and sizes, obscuring the primary call-to-action."
+                "Unstructured headings and obsolete animated tags obscure the primary call-to-action and reduce legibility."
             ),
-            fix="Establish clear typography hierarchy using display-5 or h2 for primary headings, text-muted for subtitles, and prominent btn-primary for CTAs."
+            fix="Remove deprecated inline tags; use Bootstrap typography classes like display-5 and text-secondary to establish clear visual hierarchy."
         ),
         CritiqueItem(
             category="Spacing",
             severity="Moderate",
+            line_number=5 if has_code else None,
+            code_snippet=".box { width: 380px; padding: 10px; }" if has_code else None,
             roast=(
-                "Elements are suffocating each other. Give your inputs some breathing room before they file a claustrophobia complaint."
+                "Elements are suffocating each other inside tiny 10px padding. Give your inputs some breathing room before they file a claustrophobia complaint."
                 if is_brutal else
-                "Padding and margins are inconsistent, causing form inputs and borders to feel cramped."
+                "Form inputs and container borders are too cramped, lacking adequate whitespace."
             ),
-            fix="Apply Bootstrap spacing utilities consistently, such as mb-3, py-4, and p-4 within cards."
+            fix="Apply consistent Bootstrap spacing utilities like p-4, mb-3, and py-2 to give elements breathing room."
         ),
         CritiqueItem(
             category="Responsiveness",
             severity="Moderate",
+            line_number=8 if has_code else None,
+            code_snippet="input { width: 90px; margin: 2px; }" if has_code else None,
             roast=(
-                "A fixed 800px width container with horizontal scrollbars on mobile? In 2026? Even flip phones deserve better."
+                "Hardcoded 90px inputs and fixed containers? On mobile devices, this layout completely shatters into an unclickable mess."
                 if is_brutal else
-                "Fixed pixel widths cause horizontal scrolling on smaller viewports."
+                "Fixed pixel widths hinder fluidity on mobile viewports."
             ),
-            fix="Use container or container-fluid combined with row and col-12 col-md-8 col-lg-6 responsive grid classes."
+            fix="Use container or container-fluid with form-control w-100 and responsive row/col grid classes."
         )
     ]
 
@@ -57,12 +66,12 @@ def get_mock_audit(tone: str = "constructive") -> UIAuditResponse:
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Redesigned UI Experience</title>
+  <title>Modern Redesigned Interface</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
   <style>
     body {
-      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      background: linear-gradient(135deg, #090d16 0%, #1e293b 100%);
       min-height: 100vh;
       display: flex;
       align-items: center;
@@ -110,14 +119,14 @@ def get_mock_audit(tone: str = "constructive") -> UIAuditResponse:
 <body>
   <div class="container">
     <div class="row justify-content-center">
-      <div class="col-12 col-md-8 col-lg-6">
+      <div class="col-12 col-md-8 col-lg-5">
         <div class="card card-redesign p-4 p-md-5">
           <div class="text-center mb-4">
             <div class="d-inline-flex p-3 rounded-circle bg-primary bg-opacity-10 text-primary mb-3">
               <i class="bi bi-shield-check fs-2 text-info"></i>
             </div>
-            <h2 class="fw-bold mb-1">Welcome Back</h2>
-            <p class="text-secondary small">Access your modernized dashboard securely</p>
+            <h2 class="fw-bold mb-1">Modern Registration</h2>
+            <p class="text-secondary small">Clean visual hierarchy & WCAG compliant contrast</p>
           </div>
           <form>
             <div class="mb-3">
@@ -130,7 +139,7 @@ def get_mock_audit(tone: str = "constructive") -> UIAuditResponse:
             <div class="mb-4">
               <div class="d-flex justify-content-between">
                 <label class="form-label small fw-semibold text-light">Password</label>
-                <a href="#" class="small text-info text-decoration-none">Forgot password?</a>
+                <a href="#" class="small text-info text-decoration-none">Forgot?</a>
               </div>
               <div class="input-group">
                 <span class="input-group-text bg-dark border-secondary text-secondary"><i class="bi bi-lock"></i></span>
@@ -139,13 +148,10 @@ def get_mock_audit(tone: str = "constructive") -> UIAuditResponse:
             </div>
             <div class="d-grid gap-2">
               <button type="button" class="btn btn-gradient">
-                Sign In to Studio <i class="bi bi-arrow-right ms-1"></i>
+                Complete Sign Up <i class="bi bi-arrow-right ms-1"></i>
               </button>
             </div>
           </form>
-          <div class="mt-4 pt-3 border-top border-secondary border-opacity-25 text-center">
-            <span class="text-secondary small">Don't have an account? <a href="#" class="text-info text-decoration-none fw-semibold">Get Started</a></span>
-          </div>
         </div>
       </div>
     </div>
@@ -176,8 +182,8 @@ def analyze_ui(
     api_key = os.getenv("GEMINI_API_KEY", "")
 
     if use_mock or not api_key or api_key == "your_api_key_here":
-        time.sleep(1.0)
-        return get_mock_audit(tone)
+        time.sleep(0.8)
+        return get_mock_audit(tone, html_code)
 
     try:
         from google import genai
@@ -186,10 +192,24 @@ def analyze_ui(
         client = genai.Client(api_key=api_key)
 
         tone_instruction = (
-            "Roast the UI harshly and with witty sarcasm like a brutally honest Principal Design Architect tearing down amateur work, but still give concrete, professional fixes."
+            "Roast the UI harshly and with witty sarcasm like a brutally honest Principal Design Architect tearing down amateur work, but still provide concrete, professional fixes."
             if tone.lower() == "brutal" else
             "Critique the UI constructively, professionally, and educationally like a senior design mentor highlighting high-impact improvements."
         )
+
+        code_context = ""
+        if html_code:
+            numbered_lines = "\n".join(f"{i+1}: {line}" for i, line in enumerate(html_code.splitlines()))
+            code_context = f"""
+When HTML/CSS source code is provided below, analyze each line carefully.
+For each critique where applicable:
+1. Specify 'line_number': The exact line number in the source code where the offending element, CSS property, or HTML tag resides.
+2. Specify 'code_snippet': A concise snippet of the offending tag or CSS rule (e.g., '<font color="red">', 'width: 1400px;', etc.).
+If an image is analyzed without code, line_number and code_snippet may be null.
+
+Source code with line numbers:
+{numbered_lines}
+"""
 
         system_instruction = f"""
 You are a Principal UI/UX Architect and Web Technologies Expert.
@@ -201,9 +221,13 @@ Perform a thorough design audit:
 3. List 3 to 5 critical and high-impact design critiques. Each critique must specify:
    - category: One of 'Contrast', 'Hierarchy', 'Spacing', or 'Responsiveness'
    - severity: 'Critical', 'Moderate', or 'Polish'
+   - line_number: The line number in the source code where the flaw appears (if source code provided), otherwise null.
+   - code_snippet: The exact offending HTML or CSS code snippet, otherwise null.
    - roast: {tone_instruction}
    - fix: Practical, concrete Bootstrap 5 classes or CSS rules to fix it.
-4. Produce a redesigned_html: A complete, fully standalone, beautiful, responsive HTML5 document styled with Bootstrap 5 CDN (and optional Bootstrap Icons CDN). It should completely solve the design flaws and look like a premium modern web application.
+4. Produce a redesigned_html: A complete, fully standalone, beautiful, responsive HTML5 document styled with Bootstrap 5 CDN.
+
+{code_context}
 
 Strictly adhere to the output JSON schema.
 """
@@ -235,4 +259,4 @@ Strictly adhere to the output JSON schema.
 
     except Exception as e:
         print(f"Live Gemini API call failed: {e}. Falling back to mock audit.")
-        return get_mock_audit(tone)
+        return get_mock_audit(tone, html_code)
