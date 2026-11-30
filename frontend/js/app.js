@@ -187,10 +187,8 @@ function setupEventListeners() {
 
   // Clear Audit History
   $("#clear-history-btn").on("click", function () {
-    if (confirm("Are you sure you want to clear your audit history?")) {
-      localStorage.removeItem("ui_roast_history");
-      loadAuditHistory();
-    }
+    localStorage.removeItem("ui_roast_history");
+    loadAuditHistory();
   });
 }
 
