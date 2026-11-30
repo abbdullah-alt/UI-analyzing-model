@@ -99,6 +99,7 @@ let waitTimerInterval = null;
 let waitStartTime = 0;
 
 function startWaitTimers() {
+  if (!$("#studio-wait-timer").length) return;
   waitStartTime = Date.now();
   $("#studio-wait-timer").text("0.0s");
 
