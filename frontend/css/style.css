@@ -9,12 +9,16 @@
   --text-main: #f8fafc;
   --text-muted: #94a3b8;
   --split: 50%;
-  --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-bounce: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  --transition-smooth: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-bounce: all 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 * {
   box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
@@ -48,11 +52,38 @@ body {
 }
 
 .glass-nav {
-  background: rgba(9, 13, 22, 0.82);
+  background: rgba(9, 13, 22, 0.85);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-bottom: 1px solid var(--card-border);
   transition: var(--transition-smooth);
+}
+
+/* Nav Link Hover Pill */
+.nav-pill-link {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 500;
+  padding: 0.45rem 1rem;
+  border-radius: 9999px;
+  transition: var(--transition-smooth);
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid transparent;
+}
+
+.nav-pill-link:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.nav-pill-link.active {
+  color: #fff;
+  background: rgba(99, 102, 241, 0.2);
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 12px rgba(99, 102, 241, 0.35);
 }
 
 /* Accent Buttons & Glows */
@@ -206,7 +237,7 @@ body {
   transform: scale(1.06);
 }
 
-/* Progress Bars with Smooth Width Transitions */
+/* Progress Bars */
 .progress {
   background-color: rgba(255, 255, 255, 0.08);
   border-radius: 8px;
@@ -215,7 +246,7 @@ body {
 }
 
 .progress-bar {
-  transition: width 1s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.4s ease;
+  transition: width 0.9s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.4s ease;
   position: relative;
 }
 
@@ -242,23 +273,32 @@ body {
   100% { background-position: 0 0; }
 }
 
-/* Before / After Split Slider Container */
+/* ========================================================
+   REFINED BEFORE / AFTER COMPARISON SLIDER & CUSTOM SYMBOL
+   ======================================================== */
 .comparison-wrapper {
   position: relative;
   width: 100%;
-  height: 560px;
+  height: 580px;
   overflow: hidden;
-  border-radius: 16px;
+  border-radius: 18px;
   border: 1px solid var(--card-border);
   background-color: #030712;
   user-select: none;
   touch-action: pan-y;
-  box-shadow: 0 15px 35px -10px rgba(0, 0, 0, 0.8);
-  transition: border-color 0.3s ease;
+  box-shadow: 0 20px 45px -12px rgba(0, 0, 0, 0.85), 0 0 1px 1px rgba(255, 255, 255, 0.06);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
-.comparison-wrapper:hover {
-  border-color: rgba(99, 102, 241, 0.4);
+.comparison-wrapper.studio-fullscreen {
+  height: calc(100vh - 210px);
+  min-height: 520px;
+}
+
+.comparison-wrapper:hover,
+.comparison-wrapper.is-active-drag {
+  border-color: rgba(99, 102, 241, 0.5);
+  box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.9), 0 0 25px -5px rgba(99, 102, 241, 0.4);
 }
 
 .comparison-layer {
@@ -281,7 +321,7 @@ body {
   z-index: 2;
   clip-path: inset(0 calc(100% - var(--split, 50%)) 0 0);
   background: #111827;
-  transition: clip-path 0.04s ease-out;
+  will-change: clip-path;
 }
 
 .after-layer {
@@ -289,82 +329,112 @@ body {
   background: #0f172a;
 }
 
-/* Slider Drag Handle */
+/* Glowing Neon Vertical Divider Line */
 .slider-handle {
   position: absolute;
   top: 0;
   bottom: 0;
   left: var(--split, 50%);
-  width: 4px;
-  background: linear-gradient(180deg, rgba(99, 102, 241, 0.9) 0%, rgba(255, 255, 255, 1) 50%, rgba(236, 72, 153, 0.9) 100%);
+  width: 3px;
+  background: linear-gradient(180deg, #6366f1 0%, #ffffff 50%, #ec4899 100%);
   z-index: 10;
   transform: translateX(-50%);
   cursor: ew-resize;
-  box-shadow: 0 0 14px rgba(0, 0, 0, 0.8), 0 0 10px rgba(99, 102, 241, 0.7);
-  transition: left 0.04s ease-out;
+  box-shadow: 0 0 16px rgba(99, 102, 241, 0.8), 0 0 8px rgba(236, 72, 153, 0.8);
+  will-change: left;
 }
 
+/* Distinct Custom Handle Button Symbol: Holographic Dual Pulse Dial */
 .slider-handle-button {
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 42px;
-  height: 42px;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
-  background: #ffffff;
-  color: #0f172a;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  border: 2px solid #ffffff;
+  color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6), 0 0 15px rgba(255, 255, 255, 0.7);
-  font-size: 1.1rem;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.7), 0 0 20px rgba(99, 102, 241, 0.7);
   pointer-events: none;
-  transition: var(--transition-bounce);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+  position: relative;
 }
 
+/* Dual Neon Arrows with Center Pulse Dot Symbol */
+.slider-symbol-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 0.95rem;
+  color: #fff;
+}
+
+.slider-symbol-icon .pulse-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #a855f7;
+  box-shadow: 0 0 8px #a855f7;
+  animation: pulseLight 1.8s infinite alternate;
+}
+
+@keyframes pulseLight {
+  0% { transform: scale(0.8); opacity: 0.7; }
+  100% { transform: scale(1.4); opacity: 1; box-shadow: 0 0 12px #ec4899; }
+}
+
+.slider-handle.is-dragging .slider-handle-button,
 .comparison-wrapper:hover .slider-handle-button {
-  transform: translate(-50%, -50%) scale(1.1);
-  box-shadow: 0 8px 24px rgba(99, 102, 241, 0.8);
+  transform: translate(-50%, -50%) scale(1.15);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.8), 0 0 25px rgba(236, 72, 153, 0.9);
+  border-color: #67e8f9;
 }
 
+/* Layer Badges */
 .layer-badge {
   position: absolute;
-  top: 14px;
-  padding: 5px 12px;
+  top: 16px;
+  padding: 6px 14px;
   font-size: 0.74rem;
   font-weight: 700;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.6px;
   text-transform: uppercase;
-  border-radius: 8px;
+  border-radius: 9999px;
   z-index: 5;
   pointer-events: none;
-  backdrop-filter: blur(8px);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 4px 15px rgba(0,0,0,0.5);
   transition: var(--transition-smooth);
 }
 
 .badge-before {
-  left: 14px;
-  background: rgba(239, 68, 68, 0.85);
+  left: 16px;
+  background: rgba(239, 68, 68, 0.82);
   color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .badge-after {
-  right: 14px;
-  background: rgba(16, 185, 129, 0.85);
+  right: 16px;
+  background: rgba(16, 185, 129, 0.82);
   color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
-/* Critique Cards with Slide-in Transition */
+/* Critique Cards */
 .critique-card {
   border-left: 4px solid var(--accent-primary);
   background: rgba(255, 255, 255, 0.025);
   border-radius: 12px;
   transition: var(--transition-smooth);
-  animation: slideFadeIn 0.4s ease-out forwards;
+  animation: slideFadeIn 0.35s ease-out forwards;
 }
 
 @keyframes slideFadeIn {
@@ -427,7 +497,7 @@ body {
   }
 }
 
-/* History Card Hover Effect */
+/* History Card */
 .history-entry {
   transition: var(--transition-smooth);
   cursor: pointer;
