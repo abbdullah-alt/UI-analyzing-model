@@ -193,7 +193,7 @@ function setupEventListeners() {
     performUIAudit();
   });
 
-  // Copy Code to Clipboard (Header & Footer buttons)
+  // Copy Code to Clipboard Modal Button
   $("#copy-code-btn, #copy-code-btn-bottom").on("click", function () {
     if (!currentRedesignedHtml) return;
 
