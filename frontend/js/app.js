@@ -418,7 +418,7 @@ function renderAuditResults(data) {
         : "";
 
       const card = $(`
-        <div class="critique-card ${severityClass}" style="animation-delay: ${index * 0.12}s;">
+        <div class="critique-card ${severityClass} mb-3" style="animation-delay: ${index * 0.08}s;">
           <div class="d-flex align-items-center justify-content-between mb-2">
             <span class="fw-bold text-light d-flex align-items-center gap-2">
               <span class="p-1 rounded-circle bg-primary bg-opacity-20 text-primary d-inline-flex align-items-center justify-content-center" style="width: 26px; height: 26px;">
@@ -443,6 +443,8 @@ function renderAuditResults(data) {
       `);
       container.append(card);
     });
+  } else {
+    container.html('<div class="p-3 text-center text-secondary small">No critical design flaws found. Outstanding work!</div>');
   }
 
   // 4. Update Redesigned (After) Preview
