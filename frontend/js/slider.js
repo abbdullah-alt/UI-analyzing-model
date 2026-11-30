@@ -52,8 +52,9 @@
         const offsetX = clientX - rect.left;
         let percentage = (offsetX / rect.width) * 100;
 
-        if (percentage < 3) percentage = 3;
-        if (percentage > 97) percentage = 97;
+        // Allow full edge-to-edge travel (0% to 100%) so user can see 100% Before or 100% After
+        if (percentage < 0) percentage = 0;
+        if (percentage > 100) percentage = 100;
 
         targetSplit = percentage;
         triggerRender();
