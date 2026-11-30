@@ -1,58 +1,98 @@
 /**
- * slider.js - Smooth 60fps pointer-tracking draggable split-screen divider
- * Supports mouse, touch, and stylus with clamped percentage bounds (5% to 95%).
+ * slider.js - Ultra-smooth 60fps+ divider with requestAnimationFrame interpolation
+ * Supports pointer tracking, touch, mouse, and inertia smoothing.
  */
 
 (function () {
-  const wrapper = document.querySelector(".comparison-wrapper");
-  const handle = document.getElementById("slider-handle");
+  function initSliders() {
+    const wrappers = document.querySelectorAll(".comparison-wrapper");
 
-  if (!wrapper || !handle) return;
+    wrappers.forEach((wrapper) => {
+      const handle = wrapper.querySelector(".slider-handle");
+      if (!handle) return;
 
-  let isDragging = false;
+      let isDragging = false;
+      let targetSplit = 50;
+      let currentSplit = 50;
+      let rafId = null;
 
-  function updateSplitPosition(clientX) {
-    const rect = wrapper.getBoundingClientRect();
-    const offsetX = clientX - rect.left;
-    let percentage = (offsetX / rect.width) * 100;
+      // Smooth interpolation loop using requestAnimationFrame (LERP)
+      function renderLoop() {
+        // Linear interpolation for buttery smoothness: current = current + (target - current) * factor
+        const delta = targetSplit - currentSplit;
+        if (Math.abs(delta) > 0.05) {
+          currentSplit += delta * 0.22;
+          wrapper.style.setProperty("--split", `${currentSplit}%`);
+          handle.style.left = `${currentSplit}%`;
+          rafId = requestAnimationFrame(renderLoop);
+        } else {
+          currentSplit = targetSplit;
+          wrapper.style.setProperty("--split", `${currentSplit}%`);
+          handle.style.left = `${currentSplit}%`;
+          rafId = null;
+        }
+      }
 
-    // Clamp between 5% and 95% to keep handle reachable
-    if (percentage < 5) percentage = 5;
-    if (percentage > 95) percentage = 95;
+      function triggerRender() {
+        if (!rafId) {
+          rafId = requestAnimationFrame(renderLoop);
+        }
+      }
 
-    wrapper.style.setProperty("--split", `${percentage}%`);
-    handle.style.left = `${percentage}%`;
+      function setTargetFromClientX(clientX) {
+        const rect = wrapper.getBoundingClientRect();
+        const offsetX = clientX - rect.left;
+        let percentage = (offsetX / rect.width) * 100;
+
+        // Clamp between 4% and 96%
+        if (percentage < 4) percentage = 4;
+        if (percentage > 96) percentage = 96;
+
+        targetSplit = percentage;
+        triggerRender();
+      }
+
+      handle.addEventListener("pointerdown", (e) => {
+        isDragging = true;
+        handle.classList.add("is-dragging");
+        wrapper.classList.add("is-active-drag");
+        handle.setPointerCapture(e.pointerId);
+        e.preventDefault();
+      });
+
+      window.addEventListener("pointermove", (e) => {
+        if (!isDragging) return;
+        setTargetFromClientX(e.clientX);
+      });
+
+      function stopDrag(e) {
+        if (isDragging) {
+          isDragging = false;
+          handle.classList.remove("is-dragging");
+          wrapper.classList.remove("is-active-drag");
+          try {
+            if (e && e.pointerId) handle.releasePointerCapture(e.pointerId);
+          } catch (err) {}
+        }
+      }
+
+      window.addEventListener("pointerup", stopDrag);
+      window.addEventListener("pointercancel", stopDrag);
+
+      // Smooth jump when clicking elsewhere on the frame
+      wrapper.addEventListener("click", (e) => {
+        if (e.target.closest(".slider-handle") || e.target.closest(".layer-badge")) return;
+        setTargetFromClientX(e.clientX);
+      });
+    });
   }
 
-  handle.addEventListener("pointerdown", (e) => {
-    isDragging = true;
-    handle.setPointerCapture(e.pointerId);
-    e.preventDefault();
-  });
+  // Initialize on DOM load
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initSliders);
+  } else {
+    initSliders();
+  }
 
-  window.addEventListener("pointermove", (e) => {
-    if (!isDragging) return;
-    updateSplitPosition(e.clientX);
-  });
-
-  window.addEventListener("pointerup", (e) => {
-    if (isDragging) {
-      isDragging = false;
-      try {
-        handle.releasePointerCapture(e.pointerId);
-      } catch (err) {}
-    }
-  });
-
-  window.addEventListener("pointercancel", (e) => {
-    if (isDragging) {
-      isDragging = false;
-    }
-  });
-
-  // Clicking anywhere on the wrapper moves the slider there
-  wrapper.addEventListener("click", (e) => {
-    if (e.target.closest("#slider-handle")) return;
-    updateSplitPosition(e.clientX);
-  });
+  window.initComparisonSliders = initSliders;
 })();
