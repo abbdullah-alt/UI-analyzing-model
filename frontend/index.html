@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AI UI/UX Roast & Live Redesign Studio</title>
+  <title>AI UI/UX Review & Live Redesign Studio</title>
 
   <!-- Bootstrap 5 CSS & Icons -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -26,18 +26,41 @@
     </div>
   </div>
 
+  <!-- LANDING / MAIN PAGE (Shown before entering the workspace) -->
+  <section id="landing-page" class="landing-page-wrapper min-vh-100 d-flex align-items-center justify-content-center px-3 py-5">
+    <div class="landing-hero-content text-center">
+      <!-- Website Logo (Interactive Particle / Grain Flame) -->
+      <div id="landing-logo-badge" class="landing-logo-badge mx-auto mb-3">
+        <canvas id="landing-logo-canvas" width="300" height="300" aria-label="AI UI/UX Review Studio Logo"></canvas>
+      </div>
+
+      <h1 class="display-4 fw-bold mb-3 tracking-tight">AI UI/UX Review Studio</h1>
+      <p class="lead text-secondary mb-4 mx-auto" style="max-width: 580px;">
+        Paste your HTML/CSS or upload a UI screenshot to get an instant, thorough UX review, WCAG contrast &amp; hierarchy scores, and a live modern redesign you can compare side-by-side.
+      </p>
+
+      <!-- Enter Workspace Button -->
+      <button id="enter-studio-btn" type="button" class="btn btn-gradient btn-lg rounded-pill px-5 py-3 shadow-lg fw-semibold">
+        Launch Review Studio <i class="bi bi-arrow-right-circle-fill ms-2"></i>
+      </button>
+    </div>
+  </section>
+
+  <!-- WORKSPACE APP (Hidden until user enters from main page) -->
+  <div id="workspace-app" class="d-none">
+
   <!-- Top Glass Navigation -->
   <header class="glass-nav sticky-top py-3 mb-4">
     <div class="container-fluid px-lg-5 d-flex flex-wrap align-items-center justify-content-between gap-3">
-      <div class="d-flex align-items-center gap-3">
+      <a href="#" id="brand-home-link" class="d-flex align-items-center gap-3 text-decoration-none text-reset" title="Back to Main Page">
         <div class="d-flex align-items-center justify-content-center bg-primary bg-opacity-25 rounded-3 p-2 text-primary border border-primary border-opacity-25">
           <i class="bi bi-fire fs-4 text-warning"></i>
         </div>
         <div>
-          <h1 class="h5 mb-0 fw-bold tracking-tight">AI UI/UX Roast Studio</h1>
+          <h1 class="h5 mb-0 fw-bold tracking-tight">AI UI/UX Review Studio</h1>
           <p class="text-secondary small mb-0">Live Design Critique & Bootstrap Redesigns</p>
         </div>
-      </div>
+      </a>
 
       <!-- Quick Scroll Navigation -->
       <div class="d-flex align-items-center gap-3">
@@ -79,7 +102,7 @@
           <div class="mb-3">
             <label class="small text-secondary mb-2 d-block">Quick Demo Presets (1-Click Test):</label>
             <div class="d-flex flex-wrap gap-2">
-              <button class="preset-chip active" data-preset="cluttered_form">
+              <button class="preset-chip" data-preset="cluttered_form">
                 <i class="bi bi-file-earmark-break me-1"></i> 2008 Cluttered Form
               </button>
               <button class="preset-chip" data-preset="low_contrast">
@@ -97,7 +120,6 @@
               <label class="small text-light fw-semibold mb-0">
                 <i class="bi bi-palette-fill text-info me-1"></i> Choose Redesign Color Theme (16 Styles):
               </label>
-              <span class="text-secondary" style="font-size: 0.72rem;">Auto-refreshes instantly</span>
             </div>
             <div class="d-flex flex-wrap gap-2" id="theme-palette-container">
               <button class="theme-palette-chip active" data-theme="midnight_slate">
@@ -312,7 +334,7 @@
             <div id="critiques-container" class="critiques-scroll-stream h-100 overflow-auto pe-1" style="min-height: 480px; max-height: 540px;">
               <div class="text-center py-5 text-secondary small">
                 <i class="bi bi-chat-square-dots fs-3 d-block mb-2 text-muted"></i>
-                Select a preset or click <strong>Analyze & Redesign</strong> to view the live design roast.
+                Select a preset or click <strong>Analyze & Redesign</strong> to view the live design review.
               </div>
             </div>
           </div>
@@ -401,6 +423,8 @@
     </div>
 
   </main>
+
+  </div><!-- /#workspace-app -->
 
   <!-- Code Preview Modal -->
   <div class="modal fade" id="codeModal" tabindex="-1" aria-labelledby="codeModalLabel" aria-hidden="true">

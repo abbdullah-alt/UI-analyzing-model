@@ -2,7 +2,7 @@ import os
 import time
 from typing import Optional
 from dotenv import load_dotenv
-from schemas import UIAuditResponse, CritiqueItem
+from schemas import UIAuditResponse, CritiqueItem, RestyleResponse
 
 load_dotenv()
 
@@ -675,10 +675,8 @@ def analyze_ui(
         return get_mock_audit(tone, html_code, theme)
 
     try:
-        from google import genai
         from google.genai import types
 
-        client = genai.Client(api_key=api_key)
         palette = get_theme_palette(theme)
 
         tone_instruction = (
@@ -742,46 +740,90 @@ Strictly adhere to the output JSON schema.
                 )
             )
 
-        # Build clean JSON schema compatible with Gemini Developer API
-        raw_schema = UIAuditResponse.model_json_schema()
-        def clean_schema_dict(d):
-            if isinstance(d, dict):
-                d.pop("additionalProperties", None)
-                for v in list(d.values()):
-                    clean_schema_dict(v)
-            elif isinstance(d, list):
-                for item in d:
-                    clean_schema_dict(item)
-
-        clean_schema_dict(raw_schema)
-
-        # Attempt primary fast model with automatic fallback
-        model_candidates = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash"]
-        response = None
-
-        for model_name in model_candidates:
-            try:
-                response = client.models.generate_content(
-                    model=model_name,
-                    contents=contents,
-                    config=types.GenerateContentConfig(
-                        system_instruction=system_instruction,
-                        response_mime_type="application/json",
-                        response_schema=raw_schema,
-                        temperature=0.7
-                    )
-                )
-                if response and response.text:
-                    print(f"Successfully generated audit with live AI model: {model_name}")
-                    break
-            except Exception as err:
-                print(f"Model {model_name} failed: {err}. Trying fallback...")
-
-        if not response or not response.text:
-            raise RuntimeError("All Gemini models failed to generate content.")
-
-        return UIAuditResponse.model_validate_json(response.text)
+        return _call_gemini_json(api_key, contents, system_instruction, UIAuditResponse)
 
     except Exception as e:
         print(f"Live Gemini API call failed: {e}. Falling back to mock audit.")
         return get_mock_audit(tone, html_code, theme)
+
+
+def _clean_schema_dict(d):
+    if isinstance(d, dict):
+        d.pop("additionalProperties", None)
+        for v in list(d.values()):
+            _clean_schema_dict(v)
+    elif isinstance(d, list):
+        for item in d:
+            _clean_schema_dict(item)
+
+
+def _call_gemini_json(api_key: str, contents, system_instruction: str, schema_cls, temperature: float = 0.7):
+    from google import genai
+    from google.genai import types
+
+    client = genai.Client(api_key=api_key)
+    raw_schema = schema_cls.model_json_schema()
+    _clean_schema_dict(raw_schema)
+
+    model_candidates = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash"]
+    response = None
+
+    for model_name in model_candidates:
+        try:
+            response = client.models.generate_content(
+                model=model_name,
+                contents=contents,
+                config=types.GenerateContentConfig(
+                    system_instruction=system_instruction,
+                    response_mime_type="application/json",
+                    response_schema=raw_schema,
+                    temperature=temperature,
+                ),
+            )
+            if response and response.text:
+                print(f"Successfully generated output with live AI model: {model_name}")
+                break
+        except Exception as err:
+            print(f"Model {model_name} failed: {err}. Trying fallback...")
+
+    if not response or not response.text:
+        raise RuntimeError("All Gemini models failed to generate content.")
+
+    return schema_cls.model_validate_json(response.text)
+
+
+def restyle_html(current_html: str, theme: str = "midnight_slate") -> RestyleResponse:
+    palette = get_theme_palette(theme)
+    use_mock = os.getenv("MOCK_AI", "true").lower() == "true"
+    api_key = os.getenv("GEMINI_API_KEY", "")
+
+    if use_mock or not api_key or api_key == "your_api_key_here":
+        lower_html = current_html.lower()
+        if "nexusai" in lower_html or "saas landing" in lower_html:
+            return RestyleResponse(redesigned_html=generate_landing_redesign(palette))
+        if "navbar" in lower_html:
+            return RestyleResponse(redesigned_html=generate_navbar_redesign(palette))
+        return RestyleResponse(redesigned_html=generate_form_redesign(palette))
+
+    try:
+        system_instruction = f"""
+You are a Principal UI/UX Architect.
+Restyle the provided HTML5 + Bootstrap 5 page to strictly match the '{palette['name']}' color theme while keeping its layout, sections, text content, and interactive elements intact.
+
+Theme palette requirements:
+- Page Background: {palette['bg']}
+- Card Background: {palette['card_bg']}
+- Card Border: {palette['card_border']}
+- Primary Text Color: {palette['text_color']}
+- Primary Accent & Highlight Color: {palette['primary_color']}
+- Accent Button Gradient: {palette['accent_gradient']}
+- Button Shadow: {palette['btn_shadow']}
+- All text and badges MUST have high contrast (>= 7:1) against their background. If the theme is light (e.g. Clean Light Minimal or Pastel Lilac), ensure inputs, labels, and headings use dark readable text ({palette['text_color']}) instead of white text.
+
+Return a complete, self-contained HTML5 document matching the JSON schema.
+"""
+        contents = [f"Restyle this HTML document with the '{palette['name']}' theme:\n```html\n{current_html}\n```"]
+        return _call_gemini_json(api_key, contents, system_instruction, RestyleResponse, temperature=0.4)
+    except Exception as e:
+        print(f"Live Gemini restyle failed: {e}. Falling back to mock restyle.")
+        return RestyleResponse(redesigned_html=generate_form_redesign(palette))

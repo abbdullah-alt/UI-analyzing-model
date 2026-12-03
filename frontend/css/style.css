@@ -129,16 +129,10 @@
 }
 
 [data-bs-theme="light"] .preset-chip:hover {
-  background: #e2e8f0 !important;
-  color: #0f172a !important;
-  border-color: #94a3b8 !important;
-}
-
-[data-bs-theme="light"] .preset-chip.active {
   background: #ede9fe !important;
   border-color: #4f46e5 !important;
   color: #4338ca !important;
-  font-weight: 700;
+  transform: translateY(-2px);
 }
 
 /* Choose Redesign Theme Box in Light Mode */
@@ -453,17 +447,15 @@ body {
 }
 
 .preset-chip:hover {
-  background: rgba(99, 102, 241, 0.18);
-  border-color: var(--accent-primary);
-  color: #ffffff;
-  transform: translateY(-2px);
-}
-
-.preset-chip.active {
   background: linear-gradient(135deg, rgba(99, 102, 241, 0.3), rgba(236, 72, 153, 0.3));
   border-color: #a855f7;
   color: #fff;
   box-shadow: 0 0 12px rgba(99, 102, 241, 0.4);
+  transform: translateY(-2px);
+}
+
+.preset-chip:active {
+  transform: translateY(0) scale(0.97);
 }
 
 .theme-palette-chip {
@@ -1064,4 +1056,35 @@ header, main, footer {
   font-size: 0.76rem;
   color: #fde047;
   overflow-x: auto;
+}
+
+/* Landing / Main Page */
+.landing-page-wrapper {
+  position: relative;
+  z-index: 2;
+  perspective: 900px;
+}
+
+.landing-hero-content {
+  max-width: 720px;
+  width: 100%;
+  animation: fadeInFast 0.45s ease-out;
+}
+
+.landing-logo-badge {
+  width: 300px;
+  height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+#landing-logo-canvas {
+  display: block;
+  width: 300px;
+  height: 300px;
 }

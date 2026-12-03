@@ -1,5 +1,14 @@
-from typing import Literal, Dict, List, Optional
+from typing import Literal, List, Optional
 from pydantic import BaseModel, Field
+
+
+class ScoresBreakdown(BaseModel):
+    model_config = {"extra": "forbid"}
+    contrast: int = Field(..., ge=0, le=100, description="Contrast and readability score (0-100)")
+    hierarchy: int = Field(..., ge=0, le=100, description="Visual hierarchy score (0-100)")
+    spacing: int = Field(..., ge=0, le=100, description="Spacing and layout consistency score (0-100)")
+    responsiveness: int = Field(..., ge=0, le=100, description="Mobile responsiveness score (0-100)")
+
 
 class CritiqueItem(BaseModel):
     model_config = {"extra": "forbid"}
@@ -10,10 +19,11 @@ class CritiqueItem(BaseModel):
     roast: str = Field(..., description="Punchy, witty critique pointing out the design flaw")
     fix: str = Field(..., description="Concrete CSS or Bootstrap recommendation to resolve the flaw")
 
+
 class UIAuditResponse(BaseModel):
     model_config = {"extra": "forbid"}
     overall_score: int = Field(..., ge=0, le=100, description="Overall UX score between 0 and 100")
-    scores: Dict[str, int] = Field(
+    scores: ScoresBreakdown = Field(
         ...,
         description="Category breakdown scores: contrast, hierarchy, spacing, responsiveness (each 0-100)"
     )
@@ -21,4 +31,12 @@ class UIAuditResponse(BaseModel):
     redesigned_html: str = Field(
         ...,
         description="A complete, self-contained HTML5 document styled with Bootstrap 5 CDN link"
+    )
+
+
+class RestyleResponse(BaseModel):
+    model_config = {"extra": "forbid"}
+    redesigned_html: str = Field(
+        ...,
+        description="The restyled self-contained HTML5 document using the requested color theme"
     )

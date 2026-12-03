@@ -123,9 +123,6 @@ $(document).ready(function () {
   loadAuditHistory();
   setupEventListeners();
   setupFlawFilters();
-
-  // Load first preset by default
-  applyPreset("cluttered_form");
 });
 
 function initThemeMode() {
@@ -157,13 +154,31 @@ function setThemeMode(mode) {
 }
 
 function setupEventListeners() {
+  // Landing page -> Workspace transition
+  $("#enter-studio-btn").on("click", function () {
+    $("#landing-page").addClass("d-none");
+    $("#workspace-app").removeClass("d-none");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  // Navbar brand -> Back to Landing page
+  $("#brand-home-link").on("click", function (e) {
+    e.preventDefault();
+    $("#workspace-app").addClass("d-none");
+    $("#landing-page").removeClass("d-none");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  // Interactive grain/particle logo on Landing Page
+  initParticleLogo();
+
   // Preset Chips
   $(".preset-chip").on("click", function () {
     const presetKey = $(this).data("preset");
     applyPreset(presetKey);
   });
 
-  // Color Theme Chips (16 Palettes) - Auto-refreshes immediately without re-scanning
+  // Color Theme Chips (16 Palettes) - Select theme only; applied when Analyze button is clicked
   $(document).on("click", ".theme-palette-chip", function () {
     const selectedTheme = $(this).data("theme");
     if (selectedTheme === currentSelectedTheme) return;
@@ -171,9 +186,6 @@ function setupEventListeners() {
     $(".theme-palette-chip").removeClass("active");
     $(this).addClass("active");
     currentSelectedTheme = selectedTheme;
-
-    // Instantly refresh the redesign using the new theme without requiring manual re-audit
-    performUIAudit(false); // false = quiet refresh (no scroll jump)
   });
 
   // Image Upload Preview
@@ -218,22 +230,42 @@ function applyPreset(key) {
   if (!code) return;
 
   currentPresetKey = key;
-
-  // Active state chip styling
-  $(".preset-chip").removeClass("active");
-  $(`.preset-chip[data-preset="${key}"]`).addClass("active");
-
-  // Switch to HTML tab
-  const htmlTab = new bootstrap.Tab(document.getElementById("html-tab"));
-  htmlTab.show();
-
   $("#ui-html-input").val(code);
+}
 
-  // Update before iframe preview immediately
-  updateBeforePreview(code, null);
+async function restyleCurrentDesign(selectedTheme) {
+  const studioOverlay = $("#studio-processing-overlay");
+  studioOverlay.removeClass("d-none");
+  startWaitTimers();
 
-  // Automatically trigger audit for the newly selected preset so the After redesign matches right away!
-  performUIAudit(false);
+  try {
+    const formData = new FormData();
+    formData.append("theme", selectedTheme);
+    formData.append("html_code", currentRedesignedHtml);
+
+    const response = await fetch(`${API_BASE_URL}/api/restyle`, {
+      method: "POST",
+      body: formData
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.detail || `Server error: ${response.status}`);
+    }
+
+    const data = await response.json();
+    if (data.redesigned_html) {
+      currentRedesignedHtml = data.redesigned_html;
+      const afterIframe = document.getElementById("after-iframe");
+      if (afterIframe) afterIframe.srcdoc = currentRedesignedHtml;
+      $("#clean-code-display").text(currentRedesignedHtml);
+    }
+  } catch (error) {
+    console.error("Restyle error:", error);
+  } finally {
+    stopWaitTimers();
+    studioOverlay.addClass("d-none");
+  }
 }
 
 function getActiveTone() {
@@ -257,6 +289,10 @@ async function performUIAudit(shouldScroll = true) {
   if (inputMode === "html") {
     rawHtml = $("#ui-html-input").val().trim();
     if (!rawHtml) {
+      if (currentRedesignedHtml) {
+        await restyleCurrentDesign(currentSelectedTheme);
+        return;
+      }
       if (shouldScroll) alert("Please paste HTML code or choose a demo preset.");
       return;
     }
@@ -509,6 +545,10 @@ function updateRadialGauge(score) {
   }
 }
 
+function escapeHtml(text) {
+  return $("<div>").text(text ?? "").html();
+}
+
 function renderFilteredCritiques() {
   const container = $("#critiques-container");
   container.empty();
@@ -532,13 +572,13 @@ function renderFilteredCritiques() {
 
       // High-visibility Line number badge
       const lineBadge = (item.line_number !== null && item.line_number !== undefined)
-        ? `<span class="line-number-pill"><i class="bi bi-geo-alt-fill"></i> Line ${item.line_number}</span>`
+        ? `<span class="line-number-pill"><i class="bi bi-geo-alt-fill"></i> Line ${escapeHtml(item.line_number)}</span>`
         : "";
 
       const snippetBlock = item.code_snippet
         ? `<div class="mb-3 code-snippet-box">
              <div class="small snippet-header-label mb-1" style="font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.5px;">Offending Code Snippet:</div>
-             <code>${$('<div>').text(item.code_snippet).html()}</code>
+             <code>${escapeHtml(item.code_snippet)}</code>
            </div>`
         : "";
 
@@ -549,20 +589,20 @@ function renderFilteredCritiques() {
               <span class="p-1 rounded-circle bg-primary bg-opacity-20 text-primary d-inline-flex align-items-center justify-content-center" style="width: 26px; height: 26px;">
                 <i class="bi bi-tag-fill" style="font-size: 0.75rem;"></i>
               </span>
-              ${item.category}
+              ${escapeHtml(item.category)}
             </span>
             <div class="d-flex align-items-center gap-2">
               ${lineBadge}
-              <span class="badge ${badgeBg} rounded-pill shadow-sm" style="font-size: 0.74rem; padding: 0.4rem 0.75rem;">${item.severity}</span>
+              <span class="badge ${badgeBg} rounded-pill shadow-sm" style="font-size: 0.74rem; padding: 0.4rem 0.75rem;">${escapeHtml(item.severity)}</span>
             </div>
           </div>
           ${snippetBlock}
-          <p class="text-light small mb-3 fst-italic" style="line-height: 1.55;">"${item.roast}"</p>
+          <p class="text-light small mb-3 fst-italic" style="line-height: 1.55;">"${escapeHtml(item.roast)}"</p>
           <div class="fix-box-container small text-secondary">
             <div class="fw-bold text-info mb-1 d-flex align-items-center gap-1">
               <i class="bi bi-wrench-adjustable-circle-fill"></i> Actionable Recommendation:
             </div>
-            <div class="text-light opacity-90">${item.fix}</div>
+            <div class="text-light opacity-90">${escapeHtml(item.fix)}</div>
           </div>
         </div>
       `);
@@ -734,4 +774,135 @@ function loadAuditHistory() {
 
     container.append(entry);
   });
+}
+
+function initParticleLogo() {
+  const canvas = document.getElementById("landing-logo-canvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const W = 300;
+  const H = 300;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  ctx.scale(dpr, dpr);
+
+  // Draw flame silhouette onto an offscreen canvas to sample fine grain positions
+  const off = document.createElement("canvas");
+  off.width = W;
+  off.height = H;
+  const octx = off.getContext("2d");
+
+  octx.save();
+  octx.translate(W / 2, H / 2 + 10);
+  octx.scale(7.5, 7.5);
+
+  // Outer flame shape
+  octx.beginPath();
+  octx.moveTo(0, -17);
+  octx.bezierCurveTo(6, -11, 13, -4, 13, 4);
+  octx.bezierCurveTo(13, 12, 7, 16, 0, 16);
+  octx.bezierCurveTo(-7, 16, -13, 12, -13, 4);
+  octx.bezierCurveTo(-13, -3, -8, -8, -5, -11);
+  octx.bezierCurveTo(-5, -7, -2, -5, -1, -5);
+  octx.bezierCurveTo(-2, -10, -1, -14, 0, -17);
+  octx.closePath();
+
+  // Inner flame cutout for depth
+  octx.moveTo(0, 0);
+  octx.bezierCurveTo(3, 3, 5, 6, 5, 9.5);
+  octx.bezierCurveTo(5, 12.5, 2.8, 14.5, 0, 14.5);
+  octx.bezierCurveTo(-2.8, 14.5, -5, 12.5, -5, 9.5);
+  octx.bezierCurveTo(-5, 6, -2.5, 3, 0, 0);
+  octx.closePath();
+
+  octx.fillStyle = "#ffffff";
+  octx.fill("evenodd");
+  octx.restore();
+
+  const imgData = octx.getImageData(0, 0, W, H).data;
+  const particles = [];
+  const step = 2; // Denser sampling for fine sand-like grains
+  const palette = ["#fef08a", "#fde047", "#fbbf24", "#f59e0b", "#f97316", "#fb7185"];
+
+  for (let y = 0; y < H; y += step) {
+    for (let x = 0; x < W; x += step) {
+      const alpha = imgData[(y * W + x) * 4 + 3];
+      if (alpha > 128) {
+        const jx = x + (Math.random() - 0.5) * 1.6;
+        const jy = y + (Math.random() - 0.5) * 1.6;
+        const distFromCenter = Math.hypot(x - W / 2, y - (H / 2 + 34)) / 135;
+        const colorIdx = Math.min(
+          palette.length - 1,
+          Math.max(0, Math.floor(distFromCenter * palette.length * 0.85 + Math.random() * 1.1))
+        );
+        particles.push({
+          x: jx,
+          y: jy,
+          ox: jx,
+          oy: jy,
+          vx: 0,
+          vy: 0,
+          r: 0.45 + Math.random() * 0.55,
+          color: palette[colorIdx]
+        });
+      }
+    }
+  }
+
+  const mouse = { x: -9999, y: -9999, active: false };
+  const repelRadius = 70;
+
+  function updatePointer(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    mouse.x = ((clientX - rect.left) / rect.width) * W;
+    mouse.y = ((clientY - rect.top) / rect.height) * H;
+    mouse.active = true;
+  }
+
+  canvas.addEventListener("mousemove", (e) => updatePointer(e.clientX, e.clientY));
+  canvas.addEventListener("mouseleave", () => { mouse.active = false; });
+  canvas.addEventListener("touchmove", (e) => {
+    if (e.touches[0]) {
+      updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+    }
+  }, { passive: true });
+  canvas.addEventListener("touchend", () => { mouse.active = false; });
+
+  function animate() {
+    ctx.clearRect(0, 0, W, H);
+
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+
+      if (mouse.active) {
+        const dx = p.x - mouse.x;
+        const dy = p.y - mouse.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < repelRadius && dist > 0.001) {
+          const force = (1 - dist / repelRadius) * 6.5;
+          p.vx += (dx / dist) * force + (Math.random() - 0.5) * 0.6;
+          p.vy += (dy / dist) * force + (Math.random() - 0.5) * 0.6;
+        }
+      }
+
+      // Spring back to original grain position
+      p.vx += (p.ox - p.x) * 0.085;
+      p.vy += (p.oy - p.y) * 0.085;
+      p.vx *= 0.84;
+      p.vy *= 0.84;
+      p.x += p.vx;
+      p.y += p.vy;
+
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    requestAnimationFrame(animate);
+  }
+
+  animate();
 }

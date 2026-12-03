@@ -2,8 +2,8 @@ import os
 from typing import Optional
 from fastapi import FastAPI, Form, File, UploadFile, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from schemas import UIAuditResponse
-from ai_service import analyze_ui
+from schemas import UIAuditResponse, RestyleResponse
+from ai_service import analyze_ui, restyle_html
 
 app = FastAPI(
     title="AI UI/UX Roast & Live Redesign Studio API",
@@ -65,3 +65,14 @@ async def analyze_ui_endpoint(
     )
 
     return audit_result
+
+
+@app.post("/api/restyle", response_model=RestyleResponse)
+async def restyle_endpoint(
+    theme: str = Form("midnight_slate"),
+    html_code: str = Form(...)
+):
+    clean_html = html_code.strip()
+    if not clean_html:
+        raise HTTPException(status_code=400, detail="No redesigned HTML provided to restyle.")
+    return restyle_html(current_html=clean_html, theme=theme)
