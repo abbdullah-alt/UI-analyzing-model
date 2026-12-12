@@ -118,7 +118,3 @@ This repository follows a clean branch workflow:
 - **`backend`**: FastAPI endpoints, Gemini prompt tuning, and Pydantic schemas.
 
 ---
-
-## 📄 License
-
-This project is open-source and available under the [MIT License](LICENSE).
