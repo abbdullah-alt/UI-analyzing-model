@@ -8,6 +8,7 @@
   <!-- Bootstrap 5 CSS & Icons -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" rel="stylesheet">
   
   <!-- Custom Glassmorphism & Slider Styles -->
   <link rel="stylesheet" href="css/style.css">
@@ -114,7 +115,20 @@
             </div>
           </div>
 
-          <!-- Color Theme Selection (10 Combinations) -->
+          <!-- Critique Tone Toggle -->
+          <div class="mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <label class="small text-secondary mb-0">Critique Tone:</label>
+            <div class="btn-group btn-group-sm rounded-pill p-1 bg-dark bg-opacity-50 border border-secondary border-opacity-25" role="group" id="tone-selector">
+              <button type="button" class="btn btn-sm rounded-pill border-0 px-3 active" data-tone="constructive">
+                <i class="bi bi-mortarboard me-1"></i> Constructive Mentor
+              </button>
+              <button type="button" class="btn btn-sm rounded-pill border-0 px-3" data-tone="brutal">
+                <i class="bi bi-fire me-1"></i> Brutal Senior
+              </button>
+            </div>
+          </div>
+
+          <!-- Color Theme Selection (16 Styles) -->
           <div class="mb-3 p-3 rounded-4 bg-dark bg-opacity-40 border border-secondary border-opacity-25 theme-palette-box">
             <div class="d-flex justify-content-between align-items-center mb-2">
               <label class="small text-light fw-semibold mb-0">
@@ -225,8 +239,11 @@
             <div class="d-flex align-items-center gap-2">
               <h2 class="h6 fw-bold mb-0 text-light"><i class="bi bi-shield-check text-info me-2"></i>Design Health & Audit Matrix</h2>
             </div>
-            <div id="audit-health-pill" class="badge bg-secondary bg-opacity-25 text-light border border-secondary border-opacity-25 rounded-pill px-3 py-1">
-              <i class="bi bi-cpu me-1"></i> Awaiting Audit
+            <div class="d-flex align-items-center gap-2">
+              <span id="ai-mode-badge" class="badge rounded-pill px-2 py-1 d-none"></span>
+              <div id="audit-health-pill" class="badge bg-secondary bg-opacity-25 text-light border border-secondary border-opacity-25 rounded-pill px-3 py-1">
+                <i class="bi bi-cpu me-1"></i> Awaiting Audit
+              </div>
             </div>
           </div>
 
@@ -355,7 +372,22 @@
               <p class="text-secondary small mb-0">Drag the large holographic center divider smoothly left or right to inspect the transformation</p>
             </div>
             
-            <div class="d-flex align-items-center gap-2">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <!-- Viewport Width Switcher -->
+              <div class="btn-group btn-group-sm rounded-pill p-1 bg-dark bg-opacity-50 border border-secondary border-opacity-25" role="group" id="viewport-switcher" aria-label="Preview viewport size">
+                <button type="button" class="btn btn-sm rounded-pill border-0 px-2 active" data-width="100%" title="Desktop width">
+                  <i class="bi bi-laptop"></i> <span class="d-none d-sm-inline">Desktop</span>
+                </button>
+                <button type="button" class="btn btn-sm rounded-pill border-0 px-2" data-width="768px" title="Tablet width (768px)">
+                  <i class="bi bi-tablet"></i> <span class="d-none d-sm-inline">Tablet</span>
+                </button>
+                <button type="button" class="btn btn-sm rounded-pill border-0 px-2" data-width="390px" title="Mobile width (390px)">
+                  <i class="bi bi-phone"></i> <span class="d-none d-sm-inline">Mobile</span>
+                </button>
+              </div>
+              <button id="download-code-btn" class="btn btn-outline-light btn-sm rounded-pill px-3" disabled title="Download redesigned HTML">
+                <i class="bi bi-download me-1"></i> Download
+              </button>
               <button id="view-code-btn" class="btn btn-gradient rounded-pill px-4 shadow" data-bs-toggle="modal" data-bs-target="#codeModal" disabled>
                 <i class="bi bi-code-slash me-1"></i> Show Code
               </button>
@@ -393,6 +425,9 @@
                 </div>
                 <h4 class="h5 fw-bold text-light mb-2 tracking-tight">Processing & Redesigning UI...</h4>
                 <p class="text-secondary small mb-0">AI is compiling code metrics, isolating line flaws, and applying selected theme styling</p>
+                <div class="mt-2 small font-monospace text-info">
+                  <i class="bi bi-stopwatch me-1"></i><span id="studio-wait-timer">0.0s</span>
+                </div>
               </div>
             </div>
 
@@ -416,6 +451,19 @@
                   <i class="bi bi-chevron-double-right fs-6"></i>
                 </div>
               </div>
+            </div>
+          </div>
+
+          <!-- Iterative Refinement Bar -->
+          <div id="refine-bar" class="refine-bar mt-3 p-3 rounded-4 d-none">
+            <div class="input-group">
+              <span class="input-group-text bg-transparent border-secondary border-opacity-25 text-info">
+                <i class="bi bi-magic"></i>
+              </span>
+              <input id="refine-input" type="text" class="form-control" placeholder="Ask AI to refine the redesign (e.g. 'Add a pricing section' or 'Make the form single-column')...">
+              <button id="refine-btn" class="btn btn-gradient px-4" type="button">
+                <i class="bi bi-send me-1"></i> Apply Refinement
+              </button>
             </div>
           </div>
         </section>
@@ -451,13 +499,16 @@
             <span class="font-monospace small text-secondary"><i class="bi bi-terminal me-1"></i>index.html</span>
             <span class="badge bg-secondary bg-opacity-25 text-light font-monospace small">HTML5 / Bootstrap 5.3</span>
           </div>
-          <pre class="m-0 p-4 bg-dark text-light font-monospace" style="font-size: 0.84rem; line-height: 1.6; max-height: 520px; tab-size: 2;"><code id="clean-code-display"></code></pre>
+          <pre class="m-0 p-4 bg-dark text-light font-monospace" style="font-size: 0.84rem; line-height: 1.6; max-height: 520px; tab-size: 2;"><code id="clean-code-display" class="language-html"></code></pre>
         </div>
 
         <div class="modal-footer border-secondary border-opacity-25 px-4 py-2 d-flex justify-content-between align-items-center">
           <span class="small text-secondary"><i class="bi bi-info-circle me-1"></i>Paste this code into any .html file to run it independently.</span>
           <div class="d-flex gap-2">
             <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">Close</button>
+            <button type="button" id="download-code-btn-modal" class="btn btn-outline-info btn-sm rounded-pill px-3">
+              <i class="bi bi-download me-1"></i> Download .html
+            </button>
             <button type="button" id="copy-code-btn" class="btn btn-gradient btn-sm rounded-pill px-3 shadow">
               <i class="bi bi-clipboard-check me-1"></i> Copy Code
             </button>
@@ -497,11 +548,19 @@
         <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
       </div>
     </div>
+    <div id="appToast" class="toast align-items-center text-bg-danger border-0 mt-2" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div id="appToastBody" class="toast-body"></div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
   </div>
 
-  <!-- Scripts: jQuery, Bootstrap 5 Bundle, Custom Slider, Main App -->
+  <!-- Scripts: jQuery, Bootstrap 5 Bundle, Highlight.js, Presets, Custom Slider, Main App -->
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="js/presets.js"></script>
   <script src="js/slider.js"></script>
   <script src="js/app.js"></script>
 </body>
