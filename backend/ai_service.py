@@ -1,10 +1,19 @@
 import os
+import re
 import time
-from typing import Optional
+from html import escape
+from pathlib import Path
+from typing import Dict, Optional
 from dotenv import load_dotenv
 from schemas import UIAuditResponse, CritiqueItem, RestyleResponse
+from static_analyzer import analyze_html_static
 
-load_dotenv()
+_BACKEND_DIR = Path(__file__).resolve().parent
+_ROOT_DIR = _BACKEND_DIR.parent
+load_dotenv(dotenv_path=_ROOT_DIR / ".env", override=False)
+load_dotenv(dotenv_path=_BACKEND_DIR / ".env", override=False)
+
+_CLIENT_CACHE: Dict[str, object] = {}
 
 # Pre-crafted high quality theme palettes
 THEMES = {
@@ -16,7 +25,8 @@ THEMES = {
         "text_color": "#ffffff",
         "primary_color": "#f472b6",
         "accent_gradient": "linear-gradient(135deg, #f472b6 0%, #a855f7 100%)",
-        "btn_shadow": "0 8px 25px rgba(244, 114, 182, 0.45)"
+        "btn_shadow": "0 8px 25px rgba(244, 114, 182, 0.45)",
+        "is_light": False
     },
     "midnight_slate": {
         "name": "Midnight Slate",
@@ -26,7 +36,8 @@ THEMES = {
         "text_color": "#ffffff",
         "primary_color": "#38bdf8",
         "accent_gradient": "linear-gradient(135deg, #38bdf8 0%, #818cf8 100%)",
-        "btn_shadow": "0 8px 25px rgba(56, 189, 248, 0.45)"
+        "btn_shadow": "0 8px 25px rgba(56, 189, 248, 0.45)",
+        "is_light": False
     },
     "emerald_terminal": {
         "name": "Emerald Terminal",
@@ -36,7 +47,8 @@ THEMES = {
         "text_color": "#ffffff",
         "primary_color": "#34d399",
         "accent_gradient": "linear-gradient(135deg, #34d399 0%, #059669 100%)",
-        "btn_shadow": "0 8px 25px rgba(52, 211, 153, 0.45)"
+        "btn_shadow": "0 8px 25px rgba(52, 211, 153, 0.45)",
+        "is_light": False
     },
     "sunset_crimson": {
         "name": "Sunset Crimson",
@@ -46,7 +58,8 @@ THEMES = {
         "text_color": "#ffffff",
         "primary_color": "#fb7185",
         "accent_gradient": "linear-gradient(135deg, #fb7185 0%, #ea580c 100%)",
-        "btn_shadow": "0 8px 25px rgba(251, 113, 133, 0.45)"
+        "btn_shadow": "0 8px 25px rgba(251, 113, 133, 0.45)",
+        "is_light": False
     },
     "royal_amethyst": {
         "name": "Royal Amethyst",
@@ -56,7 +69,8 @@ THEMES = {
         "text_color": "#ffffff",
         "primary_color": "#c084fc",
         "accent_gradient": "linear-gradient(135deg, #c084fc 0%, #a855f7 100%)",
-        "btn_shadow": "0 8px 25px rgba(192, 132, 252, 0.45)"
+        "btn_shadow": "0 8px 25px rgba(192, 132, 252, 0.45)",
+        "is_light": False
     },
     "ocean_abyss": {
         "name": "Ocean Abyss",
@@ -66,7 +80,8 @@ THEMES = {
         "text_color": "#ffffff",
         "primary_color": "#7dd3fc",
         "accent_gradient": "linear-gradient(135deg, #7dd3fc 0%, #0284c7 100%)",
-        "btn_shadow": "0 8px 25px rgba(125, 211, 252, 0.45)"
+        "btn_shadow": "0 8px 25px rgba(125, 211, 252, 0.45)",
+        "is_light": False
     },
     "golden_luxury": {
         "name": "Golden Luxury",
@@ -76,7 +91,8 @@ THEMES = {
         "text_color": "#ffffff",
         "primary_color": "#fde047",
         "accent_gradient": "linear-gradient(135deg, #fde047 0%, #ca8a04 100%)",
-        "btn_shadow": "0 8px 25px rgba(253, 224, 71, 0.45)"
+        "btn_shadow": "0 8px 25px rgba(253, 224, 71, 0.45)",
+        "is_light": False
     },
     "clean_light_minimal": {
         "name": "Clean Light Minimal",
@@ -86,7 +102,8 @@ THEMES = {
         "text_color": "#0f172a",
         "primary_color": "#1d4ed8",
         "accent_gradient": "linear-gradient(135deg, #1d4ed8 0%, #4338ca 100%)",
-        "btn_shadow": "0 8px 25px rgba(29, 78, 216, 0.35)"
+        "btn_shadow": "0 8px 25px rgba(29, 78, 216, 0.35)",
+        "is_light": True
     },
     "rose_gold": {
         "name": "Rose Gold",
@@ -96,7 +113,8 @@ THEMES = {
         "text_color": "#ffffff",
         "primary_color": "#fda4af",
         "accent_gradient": "linear-gradient(135deg, #fda4af 0%, #f43f5e 100%)",
-        "btn_shadow": "0 8px 25px rgba(253, 164, 175, 0.45)"
+        "btn_shadow": "0 8px 25px rgba(253, 164, 175, 0.45)",
+        "is_light": False
     },
     "matrix_monochrome": {
         "name": "Matrix Monochrome",
@@ -106,7 +124,8 @@ THEMES = {
         "text_color": "#ffffff",
         "primary_color": "#f1f5f9",
         "accent_gradient": "linear-gradient(135deg, #ffffff 0%, #94a3b8 100%)",
-        "btn_shadow": "0 8px 25px rgba(255, 255, 255, 0.35)"
+        "btn_shadow": "0 8px 25px rgba(255, 255, 255, 0.35)",
+        "is_light": False
     },
     "nordic_frost": {
         "name": "Nordic Frost",
@@ -116,7 +135,8 @@ THEMES = {
         "text_color": "#ffffff",
         "primary_color": "#22d3ee",
         "accent_gradient": "linear-gradient(135deg, #22d3ee 0%, #0ea5e9 100%)",
-        "btn_shadow": "0 8px 25px rgba(34, 211, 238, 0.45)"
+        "btn_shadow": "0 8px 25px rgba(34, 211, 238, 0.45)",
+        "is_light": False
     },
     "solar_flare": {
         "name": "Solar Flare",
@@ -126,7 +146,8 @@ THEMES = {
         "text_color": "#ffffff",
         "primary_color": "#fb923c",
         "accent_gradient": "linear-gradient(135deg, #fb923c 0%, #facc15 100%)",
-        "btn_shadow": "0 8px 25px rgba(251, 146, 60, 0.45)"
+        "btn_shadow": "0 8px 25px rgba(251, 146, 60, 0.45)",
+        "is_light": False
     },
     "synthwave_violet": {
         "name": "Synthwave Violet",
@@ -136,7 +157,8 @@ THEMES = {
         "text_color": "#ffffff",
         "primary_color": "#e879f9",
         "accent_gradient": "linear-gradient(135deg, #e879f9 0%, #818cf8 100%)",
-        "btn_shadow": "0 8px 25px rgba(232, 121, 249, 0.45)"
+        "btn_shadow": "0 8px 25px rgba(232, 121, 249, 0.45)",
+        "is_light": False
     },
     "tokyo_night": {
         "name": "Tokyo Night",
@@ -146,7 +168,8 @@ THEMES = {
         "text_color": "#ffffff",
         "primary_color": "#2dd4bf",
         "accent_gradient": "linear-gradient(135deg, #2dd4bf 0%, #818cf8 100%)",
-        "btn_shadow": "0 8px 25px rgba(45, 212, 191, 0.45)"
+        "btn_shadow": "0 8px 25px rgba(45, 212, 191, 0.45)",
+        "is_light": False
     },
     "bio_lime": {
         "name": "Bio Lime",
@@ -156,7 +179,8 @@ THEMES = {
         "text_color": "#ffffff",
         "primary_color": "#a3e635",
         "accent_gradient": "linear-gradient(135deg, #a3e635 0%, #22c55e 100%)",
-        "btn_shadow": "0 8px 25px rgba(163, 230, 53, 0.45)"
+        "btn_shadow": "0 8px 25px rgba(163, 230, 53, 0.45)",
+        "is_light": False
     },
     "pastel_lilac": {
         "name": "Pastel Lilac",
@@ -166,7 +190,8 @@ THEMES = {
         "text_color": "#1e1b4b",
         "primary_color": "#7c3aed",
         "accent_gradient": "linear-gradient(135deg, #7c3aed 0%, #c026d3 100%)",
-        "btn_shadow": "0 8px 25px rgba(124, 58, 237, 0.35)"
+        "btn_shadow": "0 8px 25px rgba(124, 58, 237, 0.35)",
+        "is_light": True
     }
 }
 
@@ -176,7 +201,7 @@ def get_theme_palette(theme_key: Optional[str] = "midnight_slate") -> dict:
     return THEMES[theme_key]
 
 def generate_form_redesign(t: dict) -> str:
-    is_light = "light" in t.get("name", "").lower()
+    is_light = t.get("is_light", False)
     input_bg = "rgba(0,0,0,0.06)" if is_light else "rgba(15, 23, 42, 0.6)"
     input_border = "rgba(0,0,0,0.15)" if is_light else "rgba(255, 255, 255, 0.15)"
     input_text = "#0f172a" if is_light else "#f8fafc"
@@ -295,6 +320,9 @@ def generate_form_redesign(t: dict) -> str:
 </html>"""
 
 def generate_landing_redesign(t: dict) -> str:
+    is_light = t.get("is_light", False)
+    badge_bg = "rgba(15, 23, 42, 0.06)" if is_light else "rgba(255, 255, 255, 0.12)"
+    outline_btn_cls = "btn-outline-dark" if is_light else "btn-outline-light"
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -318,7 +346,7 @@ def generate_landing_redesign(t: dict) -> str:
       color: {t['text_color']} !important;
     }}
     .badge-theme {{
-      background: rgba(255, 255, 255, 0.12) !important;
+      background: {badge_bg} !important;
       border: 1.5px solid {t['primary_color']} !important;
       color: {t['primary_color']} !important;
       padding: 0.45rem 1.2rem;
@@ -364,7 +392,7 @@ def generate_landing_redesign(t: dict) -> str:
     <p class="lead mb-4 mx-auto opacity-90" style="max-width: 680px; color: {t['text_color']};">Ultra high contrast visual hierarchy with bold typography and instant responsive readability.</p>
     <div class="d-flex justify-content-center gap-3 mb-5">
       <button class="btn btn-gradient">Deploy Production Cluster</button>
-      <button class="btn btn-outline-light rounded-pill px-4">View Live Metrics</button>
+      <button class="btn {outline_btn_cls} rounded-pill px-4">View Live Metrics</button>
     </div>
     <div class="row g-4 justify-content-center text-start">
       <div class="col-12 col-md-4">
@@ -387,6 +415,8 @@ def generate_landing_redesign(t: dict) -> str:
 </html>"""
 
 def generate_navbar_redesign(t: dict) -> str:
+    is_light = t.get("is_light", False)
+    nav_text_cls = "text-dark" if is_light else "text-white"
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -435,18 +465,18 @@ def generate_navbar_redesign(t: dict) -> str:
 <body>
   <nav class="navbar navbar-expand-lg navbar-glass px-lg-5 sticky-top">
     <div class="container-fluid">
-      <a class="navbar-brand fw-bold text-white d-flex align-items-center gap-2" href="#">
+      <a class="navbar-brand fw-bold {nav_text_cls} d-flex align-items-center gap-2" href="#">
         <i class="bi bi-grid-fill" style="color: {t['primary_color']};"></i> FluidSaaS
       </a>
-      <button class="navbar-toggler border-0 text-white" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <button class="navbar-toggler border-0 {nav_text_cls}" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
         <i class="bi bi-list fs-2"></i>
       </button>
       <div class="collapse navbar-collapse" id="navMenu">
         <ul class="navbar-nav ms-auto mb-2 mb-lg-0 gap-lg-3">
-          <li class="nav-item"><a class="nav-link text-white fw-semibold" href="#">Solutions</a></li>
-          <li class="nav-item"><a class="nav-link text-white opacity-85" href="#">Architecture</a></li>
-          <li class="nav-item"><a class="nav-link text-white opacity-85" href="#">Pricing</a></li>
-          <li class="nav-item"><a class="nav-link text-white opacity-85" href="#">Documentation</a></li>
+          <li class="nav-item"><a class="nav-link {nav_text_cls} fw-semibold" href="#">Solutions</a></li>
+          <li class="nav-item"><a class="nav-link {nav_text_cls} opacity-85" href="#">Architecture</a></li>
+          <li class="nav-item"><a class="nav-link {nav_text_cls} opacity-85" href="#">Pricing</a></li>
+          <li class="nav-item"><a class="nav-link {nav_text_cls} opacity-85" href="#">Documentation</a></li>
         </ul>
         <div class="ms-lg-3">
           <button class="btn btn-gradient btn-sm">Sign In</button>
@@ -623,41 +653,69 @@ def get_mock_audit(tone: str = "constructive", html_code: Optional[str] = None, 
         scores = {"contrast": 50, "hierarchy": 45, "spacing": 52, "responsiveness": 28}
 
     else:
-        critiques = [
-            CritiqueItem(
-                category="Contrast",
-                severity="Critical",
-                line_number=1,
-                code_snippet=None,
-                roast=(
-                    "Your color balance and contrast ratios fail to guide user attention properly."
-                    if is_brutal else
-                    "Color contrast and accessibility can be significantly improved."
+        static_res = analyze_html_static(code)
+        static_findings = static_res.get("findings", [])
+        if static_findings:
+            critiques = [
+                CritiqueItem(
+                    category=f["category"],
+                    severity=f["severity"],
+                    line_number=f.get("line_number"),
+                    code_snippet=f.get("code_snippet"),
+                    roast=(
+                        f"{f['roast']} Seriously, clean this up before shipping."
+                        if is_brutal else f["roast"]
+                    ),
+                    fix=f["fix"],
+                )
+                for f in static_findings
+            ]
+            penalty = sum(18 if c.severity == "Critical" else 10 for c in critiques)
+            overall_score = max(25, 88 - penalty)
+            scores = {
+                "contrast": 35 if any(c.category == "Contrast" for c in critiques) else 78,
+                "hierarchy": 45 if any(c.category == "Hierarchy" for c in critiques) else 76,
+                "spacing": 50 if any(c.category == "Spacing" for c in critiques) else 75,
+                "responsiveness": 35 if any(c.category == "Responsiveness" for c in critiques) else 78,
+            }
+        else:
+            critiques = [
+                CritiqueItem(
+                    category="Contrast",
+                    severity="Critical",
+                    line_number=1,
+                    code_snippet=None,
+                    roast=(
+                        "Your color balance and contrast ratios fail to guide user attention properly."
+                        if is_brutal else
+                        "Color contrast and accessibility can be significantly improved."
+                    ),
+                    fix="Adopt a modern curated palette with high contrast ratios."
                 ),
-                fix="Adopt a modern curated palette with high contrast ratios."
-            ),
-            CritiqueItem(
-                category="Hierarchy",
-                severity="Moderate",
-                line_number=None,
-                code_snippet=None,
-                roast=(
-                    "The elements lack strong visual weighting and clear call-to-action focus."
-                    if is_brutal else
-                    "Strengthen headline visual weight to establish clearer information hierarchy."
-                ),
-                fix="Use display typography and primary accent buttons."
-            )
-        ]
+                CritiqueItem(
+                    category="Hierarchy",
+                    severity="Moderate",
+                    line_number=None,
+                    code_snippet=None,
+                    roast=(
+                        "The elements lack strong visual weighting and clear call-to-action focus."
+                        if is_brutal else
+                        "Strengthen headline visual weight to establish clearer information hierarchy."
+                    ),
+                    fix="Use display typography and primary accent buttons."
+                )
+            ]
+            overall_score = 52
+            scores = {"contrast": 48, "hierarchy": 50, "spacing": 55, "responsiveness": 55}
         redesigned_html = generate_form_redesign(palette)
-        overall_score = 52
-        scores = {"contrast": 48, "hierarchy": 50, "spacing": 55, "responsiveness": 55}
 
     return UIAuditResponse(
         overall_score=overall_score,
         scores=scores,
         critiques=critiques,
-        redesigned_html=redesigned_html
+        redesigned_html=redesigned_html,
+        is_mock=True,
+        model_used="mock",
     )
 
 def analyze_ui(
@@ -688,12 +746,16 @@ def analyze_ui(
         code_context = ""
         if html_code:
             numbered_lines = "\n".join(f"{i+1}: {line}" for i, line in enumerate(html_code.splitlines()))
+            static_res = analyze_html_static(html_code)
+            static_summary = static_res.get("prompt_summary", "")
             code_context = f"""
 When HTML/CSS source code is provided below, analyze each line carefully.
 For each critique where applicable:
 1. Specify 'line_number': The exact line number in the source code where the offending element, CSS property, or HTML tag resides.
 2. Specify 'code_snippet': A concise snippet of the offending tag or CSS rule (e.g., '<font color="red">', 'width: 1400px;', etc.).
 If an image is analyzed without code, line_number and code_snippet may be null.
+
+{static_summary}
 
 Source code with line numbers:
 {numbered_lines}
@@ -740,7 +802,10 @@ Strictly adhere to the output JSON schema.
                 )
             )
 
-        return _call_gemini_json(api_key, contents, system_instruction, UIAuditResponse)
+        result, model_name = _call_gemini_json(api_key, contents, system_instruction, UIAuditResponse)
+        result.is_mock = False
+        result.model_used = model_name
+        return result
 
     except Exception as e:
         print(f"Live Gemini API call failed: {e}. Falling back to mock audit.")
@@ -757,16 +822,37 @@ def _clean_schema_dict(d):
             _clean_schema_dict(item)
 
 
-def _call_gemini_json(api_key: str, contents, system_instruction: str, schema_cls, temperature: float = 0.7):
+def _get_genai_client(api_key: str):
     from google import genai
+    if api_key not in _CLIENT_CACHE:
+        _CLIENT_CACHE[api_key] = genai.Client(api_key=api_key)
+    return _CLIENT_CACHE[api_key]
+
+
+def _get_model_candidates() -> list[str]:
+    env_models = os.getenv("GEMINI_MODELS", "").strip()
+    if env_models:
+        models = [m.strip() for m in env_models.split(",") if m.strip()]
+        if models:
+            return models
+    return ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash"]
+
+
+def _call_gemini_json(api_key: str, contents, system_instruction: str, schema_cls, temperature: float = 0.7):
     from google.genai import types
 
-    client = genai.Client(api_key=api_key)
+    client = _get_genai_client(api_key)
     raw_schema = schema_cls.model_json_schema()
     _clean_schema_dict(raw_schema)
+    if isinstance(raw_schema.get("properties"), dict):
+        raw_schema["properties"].pop("is_mock", None)
+        raw_schema["properties"].pop("model_used", None)
+    if isinstance(raw_schema.get("required"), list):
+        raw_schema["required"] = [r for r in raw_schema["required"] if r not in ("is_mock", "model_used")]
 
-    model_candidates = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash"]
+    model_candidates = _get_model_candidates()
     response = None
+    used_model = None
 
     for model_name in model_candidates:
         try:
@@ -781,6 +867,7 @@ def _call_gemini_json(api_key: str, contents, system_instruction: str, schema_cl
                 ),
             )
             if response and response.text:
+                used_model = model_name
                 print(f"Successfully generated output with live AI model: {model_name}")
                 break
         except Exception as err:
@@ -789,7 +876,16 @@ def _call_gemini_json(api_key: str, contents, system_instruction: str, schema_cl
     if not response or not response.text:
         raise RuntimeError("All Gemini models failed to generate content.")
 
-    return schema_cls.model_validate_json(response.text)
+    return schema_cls.model_validate_json(response.text), used_model
+
+
+def _mock_restyle_html(current_html: str, palette: dict) -> RestyleResponse:
+    lower_html = current_html.lower()
+    if "nexusai" in lower_html or "saas landing" in lower_html or "enterprise cloud" in lower_html:
+        return RestyleResponse(redesigned_html=generate_landing_redesign(palette), is_mock=True, model_used="mock")
+    if "navbar" in lower_html:
+        return RestyleResponse(redesigned_html=generate_navbar_redesign(palette), is_mock=True, model_used="mock")
+    return RestyleResponse(redesigned_html=generate_form_redesign(palette), is_mock=True, model_used="mock")
 
 
 def restyle_html(current_html: str, theme: str = "midnight_slate") -> RestyleResponse:
@@ -798,12 +894,7 @@ def restyle_html(current_html: str, theme: str = "midnight_slate") -> RestyleRes
     api_key = os.getenv("GEMINI_API_KEY", "")
 
     if use_mock or not api_key or api_key == "your_api_key_here":
-        lower_html = current_html.lower()
-        if "nexusai" in lower_html or "saas landing" in lower_html:
-            return RestyleResponse(redesigned_html=generate_landing_redesign(palette))
-        if "navbar" in lower_html:
-            return RestyleResponse(redesigned_html=generate_navbar_redesign(palette))
-        return RestyleResponse(redesigned_html=generate_form_redesign(palette))
+        return _mock_restyle_html(current_html, palette)
 
     try:
         system_instruction = f"""
@@ -823,7 +914,62 @@ Theme palette requirements:
 Return a complete, self-contained HTML5 document matching the JSON schema.
 """
         contents = [f"Restyle this HTML document with the '{palette['name']}' theme:\n```html\n{current_html}\n```"]
-        return _call_gemini_json(api_key, contents, system_instruction, RestyleResponse, temperature=0.4)
+        result, model_name = _call_gemini_json(api_key, contents, system_instruction, RestyleResponse, temperature=0.4)
+        result.is_mock = False
+        result.model_used = model_name
+        return result
     except Exception as e:
         print(f"Live Gemini restyle failed: {e}. Falling back to mock restyle.")
-        return RestyleResponse(redesigned_html=generate_form_redesign(palette))
+        return _mock_restyle_html(current_html, palette)
+
+
+def refine_html(current_html: str, instruction: str, theme: str = "midnight_slate") -> RestyleResponse:
+    palette = get_theme_palette(theme)
+    use_mock = os.getenv("MOCK_AI", "true").lower() == "true"
+    api_key = os.getenv("GEMINI_API_KEY", "")
+
+    def _mock_refine() -> RestyleResponse:
+        safe_note = escape(instruction.strip())
+        banner = (
+            f'\n  <div class="container mt-3 mb-2" style="max-width: 720px;">'
+            f'<div class="alert border-0 shadow-sm small mb-0" '
+            f'style="background: {palette["card_bg"]}; color: {palette["text_color"]}; '
+            f'border-left: 4px solid {palette["primary_color"]} !important;">'
+            f'<strong style="color: {palette["primary_color"]};">Refinement Applied (Mock):</strong> {safe_note}'
+            f'</div></div>\n'
+        )
+        if re.search(r"</body>", current_html, flags=re.IGNORECASE):
+            updated = re.sub(r"</body>", banner + "</body>", current_html, count=1, flags=re.IGNORECASE)
+        else:
+            updated = current_html + banner
+        return RestyleResponse(redesigned_html=updated, is_mock=True, model_used="mock")
+
+    if use_mock or not api_key or api_key == "your_api_key_here":
+        time.sleep(0.3)
+        return _mock_refine()
+
+    try:
+        system_instruction = f"""
+You are a Principal UI/UX Architect.
+Apply the user's requested refinement to the provided HTML5 + Bootstrap 5 document while preserving the '{palette['name']}' color theme, responsiveness, and WCAG AAA contrast (>= 7:1).
+
+Theme palette:
+- Page Background: {palette['bg']}
+- Card Background: {palette['card_bg']}
+- Card Border: {palette['card_border']}
+- Primary Text Color: {palette['text_color']}
+- Primary Accent: {palette['primary_color']}
+- Accent Gradient: {palette['accent_gradient']}
+
+Return the updated complete, self-contained HTML5 document matching the JSON schema.
+"""
+        contents = [
+            f"Refinement instruction: {instruction.strip()}\n\nCurrent HTML:\n```html\n{current_html}\n```"
+        ]
+        result, model_name = _call_gemini_json(api_key, contents, system_instruction, RestyleResponse, temperature=0.5)
+        result.is_mock = False
+        result.model_used = model_name
+        return result
+    except Exception as e:
+        print(f"Live Gemini refine failed: {e}. Falling back to mock refine.")
+        return _mock_refine()
