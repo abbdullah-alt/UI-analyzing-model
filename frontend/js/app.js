@@ -2,101 +2,21 @@
  * app.js - Frontend orchestration, 1-click presets, API integration, DOM updates & localStorage history
  */
 
-// 1-Click Demo Presets with deliberately flawed designs
-const PRESETS = {
-  cluttered_form: `<!DOCTYPE html>
-<html>
-<head>
-  <style>
-    body { background-color: #ff00ea; font-family: 'Comic Sans MS', cursive; padding: 20px; }
-    .box { background: yellow; border: 5px dashed red; padding: 10px; width: 380px; }
-    h1 { color: blue; font-size: 18px; text-decoration: underline; }
-    label { font-size: 11px; color: green; font-weight: bold; }
-    input { width: 90px; margin: 2px; border: 2px solid brown; background: lightpink; }
-    .btn { background: lime; color: red; font-size: 10px; border: 3px outset orange; cursor: pointer; }
-    marquee { font-size: 14px; color: black; font-weight: bold; }
-  </style>
-</head>
-<body>
-  <div class="box">
-    <marquee>*** SIGN UP NOW FOR FREE PRIZES 2008 ***</marquee>
-    <h1>User Registration</h1>
-    <font color="red">All fields required!</font><br><br>
-    <label>First Name:</label> <input type="text"><br>
-    <label>Last Name:</label> <input type="text"><br>
-    <label>Email Addr:</label> <input type="text"><br>
-    <label>Passwrd:</label> <input type="password"><br><br>
-    <input type="checkbox"> <label>Send spam emails</label><br><br>
-    <button class="btn">CLICK HERE TO SUBMIT</button>
-  </div>
-</body>
-</html>`,
+const API_BASE_URL =
+  window.location.protocol.startsWith("http") &&
+  (window.location.port === "8000" || window.location.pathname.startsWith("/frontend"))
+    ? window.location.origin
+    : "http://127.0.0.1:8000";
 
-  low_contrast: `<!DOCTYPE html>
-<html>
-<head>
-  <style>
-    body { background-color: #ffffff; color: #d0d0d0; font-family: Arial, sans-serif; padding: 40px; }
-    .hero { text-align: center; max-width: 600px; margin: auto; }
-    h1 { color: #e0e0e0; font-size: 32px; font-weight: 200; }
-    p { color: #cccccc; font-size: 14px; line-height: 1.6; }
-    .btn { background-color: #f5f5f5; color: #d5d5d5; border: 1px solid #e8e8e8; padding: 10px 20px; border-radius: 4px; }
-    .footer { font-size: 10px; color: #f0f0f0; margin-top: 50px; }
-  </style>
-</head>
-<body>
-  <div class="hero">
-    <h1>Subtle Modern Cloud Services</h1>
-    <p>We provide ultra minimalist cloud infrastructure for forward-thinking enterprises. Readability is secondary to our aesthetic vision.</p>
-    <button class="btn">Learn More</button>
-    <div class="footer">&copy; 2026 Minimal Corp. All rights reserved.</div>
-  </div>
-</body>
-</html>`,
-
-  broken_navbar: `<!DOCTYPE html>
-<html>
-<head>
-  <style>
-    body { margin: 0; font-family: sans-serif; background: #222; color: #fff; }
-    .nav { width: 1400px; background: #333; padding: 15px; white-space: nowrap; overflow-x: visible; }
-    .nav a { color: #aaa; text-decoration: none; margin-right: 30px; font-size: 16px; }
-    .content { padding: 30px; width: 1200px; }
-    .col { float: left; width: 500px; margin-right: 40px; background: #444; padding: 20px; }
-  </style>
-</head>
-<body>
-  <div class="nav">
-    <a href="#" style="font-weight:bold; color:#fff;">CompanyLogo</a>
-    <a href="#">Products & Enterprise Solutions</a>
-    <a href="#">Pricing & Tiers</a>
-    <a href="#">Documentation & Guides</a>
-    <a href="#">Community Forum</a>
-    <a href="#">Career Opportunities (Hiring!)</a>
-    <a href="#">Global Contact</a>
-    <a href="#">Investor Relations</a>
-  </div>
-  <div class="content">
-    <h2>Fixed Width Desktop Nightmare</h2>
-    <div class="col">
-      <h3>Column 1</h3>
-      <p>This layout uses hardcoded fixed pixel widths (1400px) that cause massive horizontal scrollbars on mobile devices.</p>
-    </div>
-    <div class="col">
-      <h3>Column 2</h3>
-      <p>Float-based layouts break responsiveness and collapse without clearfix.</p>
-    </div>
-  </div>
-</body>
-</html>`
-};
-
-const API_BASE_URL = "http://localhost:8000";
 let currentRedesignedHtml = "";
+let currentOriginalHtml = "";
 let currentSelectedTheme = "midnight_slate";
 let currentPresetKey = "cluttered_form";
 let waitTimerInterval = null;
 let waitStartTime = 0;
+let lastPreviewImageUrl = null;
+let lastBeforeImageUrl = null;
+let resumeParticleLogo = null;
 
 function startWaitTimers() {
   if (!$("#studio-wait-timer").length) return;
@@ -153,6 +73,42 @@ function setThemeMode(mode) {
   }
 }
 
+function showToast(message, variant = "danger") {
+  const toastEl = document.getElementById("appToast");
+  const bodyEl = document.getElementById("appToastBody");
+  if (!toastEl || !bodyEl) return;
+
+  toastEl.classList.remove("text-bg-danger", "text-bg-warning", "text-bg-success", "text-bg-info");
+  toastEl.classList.add(`text-bg-${variant}`);
+  bodyEl.textContent = message;
+
+  const toast = bootstrap.Toast.getOrCreateInstance(toastEl);
+  toast.show();
+}
+
+function updateCodeModal(html) {
+  const codeEl = document.getElementById("clean-code-display");
+  if (!codeEl) return;
+  codeEl.removeAttribute("data-highlighted");
+  codeEl.textContent = html || "";
+  if (window.hljs && typeof window.hljs.highlightElement === "function" && html) {
+    window.hljs.highlightElement(codeEl);
+  }
+}
+
+function downloadRedesignedHtml() {
+  if (!currentRedesignedHtml) return;
+  const blob = new Blob([currentRedesignedHtml], { type: "text/html;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "redesigned-ui.html";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
 function setupEventListeners() {
   // Landing page -> Workspace transition
   $("#enter-studio-btn").on("click", function () {
@@ -166,6 +122,7 @@ function setupEventListeners() {
     e.preventDefault();
     $("#workspace-app").addClass("d-none");
     $("#landing-page").removeClass("d-none");
+    if (typeof resumeParticleLogo === "function") resumeParticleLogo();
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
 
@@ -175,10 +132,26 @@ function setupEventListeners() {
   // Preset Chips
   $(".preset-chip").on("click", function () {
     const presetKey = $(this).data("preset");
+    $(".preset-chip").removeClass("active");
+    $(this).addClass("active");
     applyPreset(presetKey);
+    // Always switch to Paste HTML/CSS tab so preset code is immediately visible and ready
+    const htmlTabEl = document.getElementById("html-tab");
+    if (htmlTabEl && window.bootstrap) {
+      bootstrap.Tab.getOrCreateInstance(htmlTabEl).show();
+    }
   });
 
-  // Color Theme Chips (16 Palettes) - Select theme only; applied when Analyze button is clicked
+  // Critique Tone Selector
+  $("#tone-selector button").on("click", function () {
+    $("#tone-selector button").removeClass("active");
+    $(this).addClass("active");
+  });
+
+  // Sync active theme accent color on initial load
+  applyRedesignThemeAccent(currentSelectedTheme);
+
+  // Color Theme Chips (16 Palettes) - Live hot-swap if redesign already exists
   $(document).on("click", ".theme-palette-chip", function () {
     const selectedTheme = $(this).data("theme");
     if (selectedTheme === currentSelectedTheme) return;
@@ -186,14 +159,31 @@ function setupEventListeners() {
     $(".theme-palette-chip").removeClass("active");
     $(this).addClass("active");
     currentSelectedTheme = selectedTheme;
+    applyRedesignThemeAccent(selectedTheme);
+
+    if (currentRedesignedHtml) {
+      restyleCurrentDesign(selectedTheme);
+    }
+  });
+
+  // Viewport Width Switcher (Desktop / Tablet / Mobile)
+  $("#viewport-switcher button").on("click", function () {
+    $("#viewport-switcher button").removeClass("active");
+    $(this).addClass("active");
+    const width = $(this).data("width") || "100%";
+    $("#comparison-box").css("max-width", width);
   });
 
   // Image Upload Preview
   $("#ui-image-input").on("change", function (e) {
     const file = e.target.files[0];
+    if (lastPreviewImageUrl) {
+      URL.revokeObjectURL(lastPreviewImageUrl);
+      lastPreviewImageUrl = null;
+    }
     if (file) {
-      const url = URL.createObjectURL(file);
-      $("#image-upload-preview").attr("src", url);
+      lastPreviewImageUrl = URL.createObjectURL(file);
+      $("#image-upload-preview").attr("src", lastPreviewImageUrl);
       $("#image-preview-wrapper").removeClass("d-none");
     } else {
       $("#image-preview-wrapper").addClass("d-none");
@@ -205,16 +195,33 @@ function setupEventListeners() {
     performUIAudit();
   });
 
+  // Iterative Refinement
+  $("#refine-btn").on("click", function () {
+    refineCurrentDesign();
+  });
+  $("#refine-input").on("keydown", function (e) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      refineCurrentDesign();
+    }
+  });
+
+  // Download HTML buttons
+  $("#download-code-btn, #download-code-btn-modal").on("click", function () {
+    downloadRedesignedHtml();
+  });
+
   // Copy Code to Clipboard Modal Button
   $("#copy-code-btn, #copy-code-btn-bottom").on("click", function () {
     if (!currentRedesignedHtml) return;
 
     navigator.clipboard.writeText(currentRedesignedHtml).then(() => {
       const toastEl = document.getElementById("copyToast");
-      const toast = new bootstrap.Toast(toastEl);
+      const toast = bootstrap.Toast.getOrCreateInstance(toastEl);
       toast.show();
     }).catch(err => {
       console.error("Clipboard copy failed:", err);
+      showToast("Failed to copy code to clipboard.", "danger");
     });
   });
 
@@ -225,12 +232,18 @@ function setupEventListeners() {
   });
 }
 
+function applyRedesignThemeAccent(themeKey) {
+  if (!themeKey) return;
+  document.documentElement.setAttribute("data-redesign-theme", themeKey);
+}
+
 function applyPreset(key) {
-  const code = PRESETS[key];
-  if (!code) return;
+  const presets = window.UI_PRESETS || {};
+  const preset = presets[key];
+  if (!preset || !preset.before) return;
 
   currentPresetKey = key;
-  $("#ui-html-input").val(code);
+  $("#ui-html-input").val(preset.before);
 }
 
 async function restyleCurrentDesign(selectedTheme) {
@@ -258,18 +271,73 @@ async function restyleCurrentDesign(selectedTheme) {
       currentRedesignedHtml = data.redesigned_html;
       const afterIframe = document.getElementById("after-iframe");
       if (afterIframe) afterIframe.srcdoc = currentRedesignedHtml;
-      $("#clean-code-display").text(currentRedesignedHtml);
+      updateCodeModal(currentRedesignedHtml);
+      updateAIModeBadge(data);
     }
   } catch (error) {
     console.error("Restyle error:", error);
+    showToast(`Could not restyle design: ${error.message}`, "danger");
   } finally {
     stopWaitTimers();
     studioOverlay.addClass("d-none");
   }
 }
 
+async function refineCurrentDesign() {
+  if (!currentRedesignedHtml) {
+    showToast("Run an audit first before refining the redesign.", "warning");
+    return;
+  }
+  const instruction = ($("#refine-input").val() || "").trim();
+  if (!instruction) {
+    showToast("Enter a refinement instruction first.", "warning");
+    return;
+  }
+
+  const studioOverlay = $("#studio-processing-overlay");
+  const refineBtn = $("#refine-btn");
+  studioOverlay.removeClass("d-none");
+  refineBtn.prop("disabled", true);
+  startWaitTimers();
+
+  try {
+    const formData = new FormData();
+    formData.append("html_code", currentRedesignedHtml);
+    formData.append("instruction", instruction);
+    formData.append("theme", currentSelectedTheme);
+
+    const response = await fetch(`${API_BASE_URL}/api/refine`, {
+      method: "POST",
+      body: formData
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.detail || `Server error: ${response.status}`);
+    }
+
+    const data = await response.json();
+    if (data.redesigned_html) {
+      currentRedesignedHtml = data.redesigned_html;
+      const afterIframe = document.getElementById("after-iframe");
+      if (afterIframe) afterIframe.srcdoc = currentRedesignedHtml;
+      updateCodeModal(currentRedesignedHtml);
+      updateAIModeBadge(data);
+      $("#refine-input").val("");
+      showToast("Refinement applied to redesign!", "success");
+    }
+  } catch (error) {
+    console.error("Refine error:", error);
+    showToast(`Could not apply refinement: ${error.message}`, "danger");
+  } finally {
+    stopWaitTimers();
+    studioOverlay.addClass("d-none");
+    refineBtn.prop("disabled", false);
+  }
+}
+
 function getActiveTone() {
-  return "constructive";
+  return $("#tone-selector button.active").data("tone") || "constructive";
 }
 
 function getActiveInputMode() {
@@ -293,17 +361,19 @@ async function performUIAudit(shouldScroll = true) {
         await restyleCurrentDesign(currentSelectedTheme);
         return;
       }
-      if (shouldScroll) alert("Please paste HTML code or choose a demo preset.");
+      if (shouldScroll) showToast("Please paste HTML code or choose a demo preset.", "warning");
       return;
     }
+    currentOriginalHtml = rawHtml;
     formData.append("html_code", rawHtml);
   } else {
     const fileInput = document.getElementById("ui-image-input");
     if (!fileInput.files || fileInput.files.length === 0) {
-      if (shouldScroll) alert("Please select an image file to upload.");
+      if (shouldScroll) showToast("Please select an image file to upload.", "warning");
       return;
     }
     imageFile = fileInput.files[0];
+    currentOriginalHtml = "";
     formData.append("image", imageFile);
   }
 
@@ -324,7 +394,7 @@ async function performUIAudit(shouldScroll = true) {
 
     const data = await response.json();
     renderAuditResults(data);
-    saveAuditToHistory(tone, inputMode, data);
+    saveAuditToHistory(tone, inputMode, data, rawHtml || "");
 
     // Smoothly scroll down to the Grand Before/After Studio if user submitted manually
     if (shouldScroll) {
@@ -339,7 +409,7 @@ async function performUIAudit(shouldScroll = true) {
   } catch (error) {
     console.error("Audit error:", error);
     if (shouldScroll) {
-      alert(`Could not complete UI audit: ${error.message}\nMake sure the FastAPI backend is running at ${API_BASE_URL}`);
+      showToast(`Could not complete UI audit: ${error.message}. Ensure backend is running at ${API_BASE_URL}`, "danger");
     }
   } finally {
     toggleLoading(false);
@@ -399,9 +469,14 @@ function updateBeforePreview(htmlCode, imageFile) {
   const beforeIframe = document.getElementById("before-iframe");
   const beforeImage = document.getElementById("before-image");
 
+  if (lastBeforeImageUrl) {
+    URL.revokeObjectURL(lastBeforeImageUrl);
+    lastBeforeImageUrl = null;
+  }
+
   if (imageFile) {
-    const url = URL.createObjectURL(imageFile);
-    beforeImage.src = url;
+    lastBeforeImageUrl = URL.createObjectURL(imageFile);
+    beforeImage.src = lastBeforeImageUrl;
     $(beforeImage).removeClass("d-none");
     $(beforeIframe).addClass("d-none");
   } else if (htmlCode) {
@@ -531,17 +606,20 @@ function updateRadialGauge(score) {
     circle.style.stroke = "#10b981";
     $("#overall-score").css("color", "#10b981");
     $("#audit-health-pill").html('<i class="bi bi-shield-fill-check text-success me-1"></i> Excellent Health')
-      .removeClass("bg-secondary bg-warning bg-danger").addClass("bg-success bg-opacity-20 text-success border-success");
+      .removeClass("bg-secondary bg-warning bg-danger text-light text-warning text-danger border-secondary border-warning border-danger")
+      .addClass("bg-success bg-opacity-25 text-success border-success");
   } else if (score >= 50) {
     circle.style.stroke = "#f59e0b";
     $("#overall-score").css("color", "#f59e0b");
     $("#audit-health-pill").html('<i class="bi bi-exclamation-triangle-fill text-warning me-1"></i> Moderate Flaws')
-      .removeClass("bg-secondary bg-success bg-danger").addClass("bg-warning bg-opacity-20 text-warning border-warning");
+      .removeClass("bg-secondary bg-success bg-danger text-light text-success text-danger border-secondary border-success border-danger")
+      .addClass("bg-warning bg-opacity-25 text-warning border-warning");
   } else {
     circle.style.stroke = "#ef4444";
     $("#overall-score").css("color", "#ef4444");
     $("#audit-health-pill").html('<i class="bi bi-radioactive text-danger me-1"></i> Critical Rework Needed')
-      .removeClass("bg-secondary bg-success bg-warning").addClass("bg-danger bg-opacity-20 text-danger border-danger");
+      .removeClass("bg-secondary bg-success bg-warning text-light text-success text-warning border-secondary border-success border-warning")
+      .addClass("bg-danger bg-opacity-25 text-danger border-danger");
   }
 }
 
@@ -586,7 +664,7 @@ function renderFilteredCritiques() {
         <div class="critique-card ${severityClass} mb-3" style="animation-delay: ${index * 0.08}s;">
           <div class="d-flex align-items-center justify-content-between mb-2">
             <span class="fw-bold text-light d-flex align-items-center gap-2">
-              <span class="p-1 rounded-circle bg-primary bg-opacity-20 text-primary d-inline-flex align-items-center justify-content-center" style="width: 26px; height: 26px;">
+              <span class="p-1 rounded-circle bg-primary bg-opacity-25 text-primary d-inline-flex align-items-center justify-content-center" style="width: 26px; height: 26px;">
                 <i class="bi bi-tag-fill" style="font-size: 0.75rem;"></i>
               </span>
               ${escapeHtml(item.category)}
@@ -630,6 +708,22 @@ function renderFilteredCritiques() {
   }
 }
 
+function updateAIModeBadge(data) {
+  const badge = $("#ai-mode-badge");
+  if (!badge.length) return;
+  if (data && data.is_mock) {
+    badge
+      .html('<i class="bi bi-hdd-network me-1"></i> Mock Mode')
+      .removeClass("d-none bg-success bg-opacity-25 text-success border-success")
+      .addClass("bg-warning bg-opacity-25 text-warning border border-warning");
+  } else if (data && data.model_used) {
+    badge
+      .html(`<i class="bi bi-stars me-1"></i> Live AI: ${escapeHtml(data.model_used)}`)
+      .removeClass("d-none bg-warning bg-opacity-25 text-warning border-warning")
+      .addClass("bg-success bg-opacity-25 text-success border border-success");
+  }
+}
+
 function renderAuditResults(data) {
   // 1. Overall Score with Smooth Number Counter Animation and Radial Gauge Ring
   animateScoreCounter(data.overall_score);
@@ -654,9 +748,13 @@ function renderAuditResults(data) {
   const afterIframe = document.getElementById("after-iframe");
   if (afterIframe) afterIframe.srcdoc = currentRedesignedHtml;
 
-  // 5. Enable and populate Code Modal
-  $("#clean-code-display").text(currentRedesignedHtml);
-  $("#view-code-btn").prop("disabled", false);
+  // 5. Enable and populate Code Modal, Download button, Refine bar & AI mode badge
+  updateCodeModal(currentRedesignedHtml);
+  $("#view-code-btn, #download-code-btn").prop("disabled", !currentRedesignedHtml);
+  if (currentRedesignedHtml) {
+    $("#refine-bar").removeClass("d-none");
+  }
+  updateAIModeBadge(data);
 }
 
 function updateProgressBar(metric, score) {
@@ -677,13 +775,15 @@ function updateProgressBar(metric, score) {
 }
 
 // Client State: LocalStorage History (Last 5)
-function saveAuditToHistory(tone, inputMode, resultData) {
+function saveAuditToHistory(tone, inputMode, resultData, originalHtml = "") {
   const history = getStoredHistory();
   const newEntry = {
     id: Date.now(),
     timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     tone: tone,
+    theme: currentSelectedTheme,
     inputMode: inputMode,
+    originalHtml: originalHtml,
     overallScore: resultData.overall_score,
     data: resultData
   };
@@ -754,8 +854,18 @@ function loadAuditHistory() {
       </div>
     `);
 
-    entry.on("click", function (e) {
-      // Don't close if clicking something else unexpectedly
+    entry.on("click", function () {
+      if (item.originalHtml) {
+        currentOriginalHtml = item.originalHtml;
+        $("#ui-html-input").val(item.originalHtml);
+        updateBeforePreview(item.originalHtml, null);
+      }
+      if (item.theme) {
+        currentSelectedTheme = item.theme;
+        $(".theme-palette-chip").removeClass("active");
+        $(`.theme-palette-chip[data-theme='${item.theme}']`).addClass("active");
+        applyRedesignThemeAccent(item.theme);
+      }
       renderAuditResults(item.data);
 
       // Close offcanvas drawer cleanly
@@ -870,7 +980,15 @@ function initParticleLogo() {
   }, { passive: true });
   canvas.addEventListener("touchend", () => { mouse.active = false; });
 
+  let rafHandle = null;
+
   function animate() {
+    const landingPage = document.getElementById("landing-page");
+    if (document.hidden || (landingPage && landingPage.classList.contains("d-none"))) {
+      rafHandle = null;
+      return;
+    }
+
     ctx.clearRect(0, 0, W, H);
 
     for (let i = 0; i < particles.length; i++) {
@@ -901,8 +1019,20 @@ function initParticleLogo() {
       ctx.fill();
     }
 
-    requestAnimationFrame(animate);
+    rafHandle = requestAnimationFrame(animate);
   }
+
+  resumeParticleLogo = function () {
+    if (!rafHandle) {
+      rafHandle = requestAnimationFrame(animate);
+    }
+  };
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && typeof resumeParticleLogo === "function") {
+      resumeParticleLogo();
+    }
+  });
 
   animate();
 }
