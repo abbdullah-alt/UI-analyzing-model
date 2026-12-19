@@ -37,10 +37,18 @@ NAMED_COLORS: Dict[str, Tuple[int, int, int]] = {
 
 
 def _parse_color(value: str) -> Optional[Tuple[int, int, int]]:
-    """Parse hex (#rgb / #rrggbb) or common CSS named color into an RGB tuple."""
+    """Parse hex (#rgb / #rrggbb), rgb(r, g, b), or common CSS named color into an RGB tuple."""
     if not value:
         return None
-    token = value.strip().lower().split()[0].rstrip(";")
+    cleaned = value.strip().lower().rstrip(";").strip()
+    rgb_match = re.match(r"^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)", cleaned)
+    if rgb_match:
+        return (
+            min(255, int(rgb_match.group(1))),
+            min(255, int(rgb_match.group(2))),
+            min(255, int(rgb_match.group(3))),
+        )
+    token = cleaned.split()[0].rstrip(";")
     if token in NAMED_COLORS:
         return NAMED_COLORS[token]
     if token.startswith("#"):
@@ -53,13 +61,6 @@ def _parse_color(value: str) -> Optional[Tuple[int, int, int]]:
                 int(hex_part[2:4], 16),
                 int(hex_part[4:6], 16),
             )
-    rgb_match = re.match(r"^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$", token)
-    if rgb_match:
-        return (
-            min(255, int(rgb_match.group(1))),
-            min(255, int(rgb_match.group(2))),
-            min(255, int(rgb_match.group(3))),
-        )
     return None
 
 
@@ -90,6 +91,7 @@ class _StaticHTMLScanner(HTMLParser):
         self.deprecated: List[Tuple[int, str]] = []
         self.missing_alt_imgs: List[Tuple[int, str]] = []
         self.unlabeled_inputs: List[Tuple[int, str]] = []
+        self._candidate_inputs: List[Tuple[int, str, str]] = []
         self._inside_label = False
 
     def handle_starttag(self, tag: str, attrs: List[Tuple[str, Optional[str]]]) -> None:
@@ -122,9 +124,15 @@ class _StaticHTMLScanner(HTMLParser):
                 has_aria = bool(attr_map.get("aria-label", "").strip() or attr_map.get("aria-labelledby", "").strip())
                 has_placeholder = bool(attr_map.get("placeholder", "").strip())
                 input_id = attr_map.get("id", "").strip()
-                has_for_label = bool(input_id and input_id in self.label_fors)
-                if not (has_aria or has_placeholder or has_for_label or self._inside_label):
-                    self.unlabeled_inputs.append((line, f'<input type="{input_type}">'))
+                if not (has_aria or has_placeholder or self._inside_label):
+                    self._candidate_inputs.append((line, input_id, f'<input type="{input_type}">'))
+
+    def finalize(self) -> None:
+        self.unlabeled_inputs = [
+            (line, snippet)
+            for line, input_id, snippet in self._candidate_inputs
+            if not (input_id and input_id in self.label_fors)
+        ]
 
     def handle_endtag(self, tag: str) -> None:
         if tag.lower() == "label":
@@ -150,6 +158,7 @@ def analyze_html_static(html_code: str) -> Dict[str, object]:
     try:
         scanner.feed(html_code)
         scanner.close()
+        scanner.finalize()
     except Exception:
         pass
 
@@ -193,8 +202,8 @@ def analyze_html_static(html_code: str) -> Dict[str, object]:
             "fix": "Associate a <label for=\"...\"> element or add aria-label and placeholder attributes.",
         })
 
-    # Fixed wide pixel widths (>= 600px) and legacy CSS floats
-    width_re = re.compile(r"width\s*:\s*(\d{3,5})px", re.IGNORECASE)
+    # Fixed wide pixel widths (>= 600px, excluding max-width / min-width) and legacy CSS floats
+    width_re = re.compile(r"(?<![a-zA-Z-])width\s*:\s*(\d{3,5})px", re.IGNORECASE)
     float_re = re.compile(r"float\s*:\s*(left|right)\b", re.IGNORECASE)
     for idx, line in enumerate(lines, start=1):
         w_match = width_re.search(line)
@@ -222,34 +231,43 @@ def analyze_html_static(html_code: str) -> Dict[str, object]:
             })
             break
 
-    # Deterministic WCAG 2.1 contrast check inside CSS rule blocks
+    # Deterministic WCAG 2.1 contrast check inside <style> blocks
+    style_re = re.compile(r"<style[^>]*>(.*?)</style>", re.IGNORECASE | re.DOTALL)
     block_re = re.compile(r"([^{}]+)\{([^{}]+)\}", re.DOTALL)
     color_re = re.compile(r"(?<![a-zA-Z-])color\s*:\s*([^;}\n]+)", re.IGNORECASE)
     bg_re = re.compile(r"background(?:-color)?\s*:\s*([^;}\n]+)", re.IGNORECASE)
 
-    for block_match in block_re.finditer(html_code):
-        selector = block_match.group(1).strip()
-        body = block_match.group(2)
-        c_match = color_re.search(body)
-        b_match = bg_re.search(body)
-        if not (c_match and b_match):
-            continue
-        fg = _parse_color(c_match.group(1))
-        bg = _parse_color(b_match.group(1))
-        if not (fg and bg):
-            continue
-        ratio = compute_contrast_ratio(fg, bg)
-        if ratio < 4.5:
-            line_num = html_code[: block_match.start()].count("\n") + 1
-            severity = "Critical" if ratio < 3.0 else "Moderate"
-            findings.append({
-                "category": "Contrast",
-                "severity": severity,
-                "line_number": line_num,
-                "code_snippet": f"{selector} {{ color: {c_match.group(1).strip()}; background: {b_match.group(1).strip()}; }}",
-                "roast": f"Measured WCAG contrast ratio is {ratio:.2f}:1, failing the 4.5:1 AA minimum for normal text.",
-                "fix": "Increase foreground/background luminance contrast to at least 4.5:1 (7:1 for AAA).",
-            })
+    contrast_count = 0
+    for style_match in style_re.finditer(html_code):
+        css_text = style_match.group(1)
+        css_start = style_match.start(1)
+        for block_match in block_re.finditer(css_text):
+            selector = block_match.group(1).strip()
+            body = block_match.group(2)
+            c_match = color_re.search(body)
+            b_match = bg_re.search(body)
+            if not (c_match and b_match):
+                continue
+            fg = _parse_color(c_match.group(1))
+            bg = _parse_color(b_match.group(1))
+            if not (fg and bg):
+                continue
+            ratio = compute_contrast_ratio(fg, bg)
+            if ratio < 4.5:
+                line_num = html_code[: css_start + block_match.start()].count("\n") + 1
+                severity = "Critical" if ratio < 3.0 else "Moderate"
+                findings.append({
+                    "category": "Contrast",
+                    "severity": severity,
+                    "line_number": line_num,
+                    "code_snippet": f"{selector} {{ color: {c_match.group(1).strip()}; background: {b_match.group(1).strip()}; }}",
+                    "roast": f"Measured WCAG contrast ratio is {ratio:.2f}:1, failing the 4.5:1 AA minimum for normal text.",
+                    "fix": "Increase foreground/background luminance contrast to at least 4.5:1 (7:1 for AAA).",
+                })
+                contrast_count += 1
+                if contrast_count >= 3:
+                    break
+        if contrast_count >= 3:
             break
 
     if not findings:

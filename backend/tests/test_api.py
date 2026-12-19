@@ -148,6 +148,24 @@ class TestAPI(unittest.TestCase):
         )
         self.assertEqual(empty_inst.status_code, 400)
 
+    def test_static_analyzer_edge_cases(self):
+        from static_analyzer import _parse_color, analyze_html_static
+
+        self.assertEqual(_parse_color("rgb(255, 0, 0)"), (255, 0, 0))
+        max_w_res = analyze_html_static("<style>.container { max-width: 1200px; }</style>")
+        self.assertEqual(len(max_w_res["findings"]), 0)
+
+        label_after = analyze_html_static('<input id="agree" type="checkbox"><label for="agree">Agree</label>')
+        self.assertEqual(len(label_after["findings"]), 0)
+
+    def test_bright_button_theme_uses_dark_text(self):
+        res = self.client.post(
+            "/api/restyle",
+            data={"theme": "matrix_monochrome", "html_code": "<html><body><form>Test</form></body></html>"},
+        )
+        self.assertEqual(res.status_code, 200)
+        self.assertIn("color: #0f172a !important;", res.json()["redesigned_html"])
+
 
 if __name__ == "__main__":
     unittest.main()
