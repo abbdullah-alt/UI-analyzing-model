@@ -68,8 +68,13 @@
         triggerRender();
       }
 
+      function isToggleMode() {
+        const vp = wrapper.dataset.viewport;
+        return vp === "tablet" || vp === "mobile";
+      }
+
       function startDrag(e) {
-        if (isDragging) return;
+        if (isDragging || isToggleMode()) return;
         isDragging = true;
         handle.classList.add("is-dragging");
         wrapper.classList.add("is-active-drag");
@@ -117,7 +122,7 @@
       window.addEventListener("pointercancel", stopDrag);
 
       wrapper.addEventListener("click", (e) => {
-        if (e.target.closest(".slider-handle") || e.target.closest(".layer-badge")) return;
+        if (isToggleMode() || e.target.closest(".slider-handle") || e.target.closest(".layer-badge")) return;
         setTargetFromClientX(e.clientX);
       });
     });

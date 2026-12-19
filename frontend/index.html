@@ -395,8 +395,8 @@
             </div>
           </div>
 
-          <!-- BEFORE & AFTER STATUS BAR OUTSIDE THE FRAME -->
-          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 px-2">
+          <!-- BEFORE & AFTER STATUS BAR OUTSIDE THE FRAME (Desktop Split Mode) -->
+          <div id="desktop-split-status" class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 px-2">
             <div class="d-flex align-items-center gap-2">
               <span class="badge-outside-status status-before">
                 <span class="status-indicator-dot dot-red"></span>
@@ -411,6 +411,18 @@
                 <span class="status-indicator-dot dot-green"></span>
                 <i class="bi bi-stars text-success me-1"></i> AI REDESIGN (AFTER)
               </span>
+            </div>
+          </div>
+
+          <!-- BEFORE / AFTER BUTTON TOGGLE (Tablet & Mobile Preview Mode - Replaces Slider) -->
+          <div id="device-view-toggle" class="d-none justify-content-center mb-3">
+            <div class="device-toggle-group d-inline-flex gap-2 p-1 rounded-pill" role="group" aria-label="Switch between Original UI and AI Redesign">
+              <button type="button" class="btn btn-sm rounded-pill px-4 py-2 device-view-btn" data-view="before">
+                <i class="bi bi-exclamation-triangle-fill me-1"></i> Before (Original)
+              </button>
+              <button type="button" class="btn btn-sm rounded-pill px-4 py-2 device-view-btn active" data-view="after">
+                <i class="bi bi-stars me-1"></i> After (AI Redesign)
+              </button>
             </div>
           </div>
 

@@ -249,6 +249,9 @@ def generate_form_redesign(t: dict) -> str:
       padding: 0.75rem 1rem;
       font-size: 16px;
     }}
+    .form-control::placeholder {{
+      color: {'rgba(15, 23, 42, 0.45)' if is_light else 'rgba(226, 232, 240, 0.5)'};
+    }}
     .form-control:focus {{
       background: {input_bg};
       border-color: {t['primary_color']};

@@ -871,6 +871,76 @@ body {
   box-shadow: 0 30px 65px -15px rgba(0, 0, 0, 0.92), 0 0 30px -6px var(--accent-glow);
 }
 
+/* Tablet & Mobile Toggle Mode: hide split slider and show 100% Before or 100% After */
+.comparison-wrapper[data-viewport="tablet"] .slider-handle,
+.comparison-wrapper[data-viewport="mobile"] .slider-handle {
+  display: none !important;
+}
+
+.comparison-wrapper[data-viewport="tablet"][data-device-view="before"] .before-layer,
+.comparison-wrapper[data-viewport="mobile"][data-device-view="before"] .before-layer {
+  clip-path: inset(0 0 0 0) !important;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.comparison-wrapper[data-viewport="tablet"][data-device-view="after"] .before-layer,
+.comparison-wrapper[data-viewport="mobile"][data-device-view="after"] .before-layer {
+  clip-path: inset(0 100% 0 0) !important;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Device Before/After Toggle Bar */
+.device-toggle-group {
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.device-view-btn {
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  font-weight: 600;
+  transition: transform 140ms var(--ease-out), background-color 160ms ease, color 160ms ease, box-shadow 180ms ease;
+}
+
+.device-view-btn:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .device-view-btn:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
+  }
+}
+
+.device-view-btn[data-view="before"].active {
+  background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 18px -4px rgba(239, 68, 68, 0.55);
+}
+
+.device-view-btn[data-view="after"].active {
+  background: var(--accent-gradient) !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 18px -4px var(--accent-glow);
+}
+
+[data-bs-theme="light"] .device-toggle-group {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+}
+
+[data-bs-theme="light"] .device-view-btn {
+  color: #475569 !important;
+}
+
+[data-bs-theme="light"] .device-view-btn.active {
+  color: #ffffff !important;
+}
+
 .comparison-layer {
   position: absolute;
   inset: 0;

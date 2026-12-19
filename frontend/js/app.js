@@ -166,13 +166,42 @@ function setupEventListeners() {
     }
   });
 
-  // Viewport Width Switcher (Desktop / Tablet / Mobile)
-  $("#viewport-switcher button").on("click", function () {
-    $("#viewport-switcher button").removeClass("active");
-    $(this).addClass("active");
-    const width = $(this).data("width") || "100%";
+  // Viewport Width Switcher (Desktop = Split Slider | Tablet & Mobile = Before/After Buttons)
+  function setViewportMode(width) {
     const mode = width === "390px" ? "mobile" : width === "768px" ? "tablet" : "desktop";
-    $("#comparison-box").attr("data-viewport", mode).css("max-width", width);
+    const box = $("#comparison-box");
+    $("#viewport-switcher button").removeClass("active");
+    $("#viewport-switcher button").filter((_, el) => $(el).data("width") === width).addClass("active");
+    box.attr("data-viewport", mode).css("max-width", width);
+
+    if (mode === "desktop") {
+      box.removeAttr("data-device-view");
+      $("#device-view-toggle").addClass("d-none").removeClass("d-flex");
+      $("#desktop-split-status").removeClass("d-none").addClass("d-flex");
+      const beforeLayer = document.getElementById("before-layer");
+      const handle = document.getElementById("slider-handle");
+      if (beforeLayer) beforeLayer.style.clipPath = "inset(0 50% 0 0)";
+      if (handle) handle.style.left = "50%";
+    } else {
+      const currentView = box.attr("data-device-view") || "after";
+      box.attr("data-device-view", currentView);
+      $("#desktop-split-status").addClass("d-none").removeClass("d-flex");
+      $("#device-view-toggle").removeClass("d-none").addClass("d-flex");
+      $("#device-view-toggle .device-view-btn").removeClass("active");
+      $("#device-view-toggle .device-view-btn").filter((_, el) => $(el).data("view") === currentView).addClass("active");
+    }
+  }
+
+  $("#viewport-switcher button").on("click", function () {
+    setViewportMode($(this).data("width") || "100%");
+  });
+
+  // Tablet & Mobile Before/After View Buttons
+  $("#device-view-toggle .device-view-btn").on("click", function () {
+    const view = $(this).data("view");
+    $("#device-view-toggle .device-view-btn").removeClass("active");
+    $(this).addClass("active");
+    $("#comparison-box").attr("data-device-view", view);
   });
 
   // Image Upload Preview
