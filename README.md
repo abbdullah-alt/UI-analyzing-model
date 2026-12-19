@@ -3,6 +3,8 @@
 > **AI UI/UX Analysis, Roast & Live Redesign Studio**  
 > An intelligent full-stack AI auditor that diagnoses visual, structural, and accessibility flaws in user interfaces, scores WCAG compliance, provides line-by-line syntax roasts, and renders real-time interactive Before/After redesigns with an edge-to-edge 60fps comparison slider.
 
+![AI UI/UX Review & Live Redesign Studio](docs/screenshots/ui-review-studio.png)
+
 ---
 
 ## 🌟 Key Highlights
