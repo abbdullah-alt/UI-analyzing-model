@@ -12,7 +12,7 @@
   <link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" rel="stylesheet">
   
   <!-- Custom Glassmorphism & Slider Styles -->
-  <link rel="stylesheet" href="css/style.css?v=2">
+  <link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
 
@@ -130,7 +130,7 @@
           </div>
 
           <!-- Color Theme Selection (16 Styles) -->
-          <div class="mb-3 p-3 rounded-4 bg-dark bg-opacity-40 border border-secondary border-opacity-25 theme-palette-box">
+          <div class="mb-3 p-3 rounded-4 bg-dark bg-opacity-50 border border-secondary border-opacity-25 theme-palette-box">
             <div class="d-flex justify-content-between align-items-center mb-2">
               <label class="small text-light fw-semibold mb-0">
                 <i class="bi bi-palette-fill text-info me-1"></i> Choose Redesign Color Theme (16 Styles):
@@ -252,7 +252,7 @@
           <div class="bento-score-hero p-3 mb-3 rounded-4">
             <div class="row align-items-center g-3">
               <!-- Radial Circular Gauge -->
-              <div class="col-auto">
+              <div class="col-12 col-sm-auto d-flex justify-content-center">
                 <div class="radial-gauge-container">
                   <svg class="radial-gauge-svg" viewBox="0 0 100 100">
                     <circle class="gauge-track" cx="50" cy="50" r="42"></circle>
@@ -266,13 +266,13 @@
               </div>
 
               <!-- 4 Micro Grid Metric Cards (Now Clickable Filters) -->
-              <div class="col">
+              <div class="col-12 col-sm">
                 <div class="row g-2">
                   <div class="col-6">
                     <div class="metric-mini-tile p-2 rounded-3 cursor-pointer" data-category="Contrast" title="Click to filter critiques by Contrast">
-                      <div class="d-flex justify-content-between align-items-center mb-1">
-                        <span class="small text-secondary"><i class="bi bi-circle-half me-1 text-primary"></i>Contrast</span>
-                        <span id="score-contrast-val" class="fw-bold small">--%</span>
+                      <div class="d-flex justify-content-between align-items-center gap-1 mb-1">
+                        <span class="small text-secondary text-truncate"><i class="bi bi-circle-half me-1 text-primary"></i>Contrast</span>
+                        <span id="score-contrast-val" class="fw-bold small text-nowrap">--%</span>
                       </div>
                       <div class="progress" style="height: 5px;">
                         <div id="bar-contrast" class="progress-bar bg-primary" role="progressbar" style="width: 0%"></div>
@@ -281,9 +281,9 @@
                   </div>
                   <div class="col-6">
                     <div class="metric-mini-tile p-2 rounded-3 cursor-pointer" data-category="Hierarchy" title="Click to filter critiques by Hierarchy">
-                      <div class="d-flex justify-content-between align-items-center mb-1">
-                        <span class="small text-secondary"><i class="bi bi-distribute-vertical me-1 text-info"></i>Hierarchy</span>
-                        <span id="score-hierarchy-val" class="fw-bold small">--%</span>
+                      <div class="d-flex justify-content-between align-items-center gap-1 mb-1">
+                        <span class="small text-secondary text-truncate"><i class="bi bi-distribute-vertical me-1 text-info"></i>Hierarchy</span>
+                        <span id="score-hierarchy-val" class="fw-bold small text-nowrap">--%</span>
                       </div>
                       <div class="progress" style="height: 5px;">
                         <div id="bar-hierarchy" class="progress-bar bg-info" role="progressbar" style="width: 0%"></div>
@@ -292,9 +292,9 @@
                   </div>
                   <div class="col-6">
                     <div class="metric-mini-tile p-2 rounded-3 cursor-pointer" data-category="Spacing" title="Click to filter critiques by Spacing">
-                      <div class="d-flex justify-content-between align-items-center mb-1">
-                        <span class="small text-secondary"><i class="bi bi-aspect-ratio me-1 text-warning"></i>Spacing</span>
-                        <span id="score-spacing-val" class="fw-bold small">--%</span>
+                      <div class="d-flex justify-content-between align-items-center gap-1 mb-1">
+                        <span class="small text-secondary text-truncate"><i class="bi bi-aspect-ratio me-1 text-warning"></i>Spacing</span>
+                        <span id="score-spacing-val" class="fw-bold small text-nowrap">--%</span>
                       </div>
                       <div class="progress" style="height: 5px;">
                         <div id="bar-spacing" class="progress-bar bg-warning" role="progressbar" style="width: 0%"></div>
@@ -303,9 +303,9 @@
                   </div>
                   <div class="col-6">
                     <div class="metric-mini-tile p-2 rounded-3 cursor-pointer" data-category="Responsiveness" title="Click to filter critiques by Responsiveness">
-                      <div class="d-flex justify-content-between align-items-center mb-1">
-                        <span class="small text-secondary"><i class="bi bi-phone me-1 text-success"></i>Responsive</span>
-                        <span id="score-responsiveness-val" class="fw-bold small">--%</span>
+                      <div class="d-flex justify-content-between align-items-center gap-1 mb-1">
+                        <span class="small text-secondary text-truncate"><i class="bi bi-phone me-1 text-success"></i>Responsive</span>
+                        <span id="score-responsiveness-val" class="fw-bold small text-nowrap">--%</span>
                       </div>
                       <div class="progress" style="height: 5px;">
                         <div id="bar-responsiveness" class="progress-bar bg-success" role="progressbar" style="width: 0%"></div>
@@ -396,7 +396,7 @@
           </div>
 
           <!-- BEFORE & AFTER STATUS BAR OUTSIDE THE FRAME -->
-          <div class="d-flex justify-content-between align-items-center mb-3 px-2">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 px-2">
             <div class="d-flex align-items-center gap-2">
               <span class="badge-outside-status status-before">
                 <span class="status-indicator-dot dot-red"></span>
@@ -481,7 +481,7 @@
       <div class="modal-content glass-panel border-secondary rounded-4 shadow-lg">
         <div class="modal-header border-secondary border-opacity-25 px-4 py-3 d-flex justify-content-between align-items-center">
           <div class="d-flex align-items-center gap-2">
-            <span class="p-2 rounded-circle bg-primary bg-opacity-20 text-primary d-inline-flex align-items-center justify-content-center" style="width: 34px; height: 34px;">
+            <span class="p-2 rounded-circle bg-primary bg-opacity-25 text-primary d-inline-flex align-items-center justify-content-center" style="width: 34px; height: 34px;">
               <i class="bi bi-file-earmark-code fs-5"></i>
             </span>
             <div>
@@ -562,7 +562,7 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
   <script src="js/presets.js"></script>
-  <script src="js/slider.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/slider.js?v=2"></script>
+  <script src="js/app.js?v=3"></script>
 </body>
 </html>
