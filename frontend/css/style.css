@@ -119,8 +119,8 @@ body:has(#landing-page:not(.d-none)) .bg-3d-scene {
 }
 
 [data-bs-theme="light"] .nav-tabs .nav-link.active {
-  color: #4f46e5 !important;
-  border-bottom-color: #4f46e5 !important;
+  color: var(--accent-primary) !important;
+  border-bottom-color: var(--accent-primary) !important;
 }
 
 [data-bs-theme="light"] .form-control,
@@ -145,9 +145,22 @@ body:has(#landing-page:not(.d-none)) .bg-3d-scene {
 
 [data-bs-theme="light"] .preset-chip:hover {
   background: #ede9fe !important;
-  border-color: #4f46e5 !important;
-  color: #4338ca !important;
+  border-color: var(--accent-primary) !important;
+  color: var(--accent-primary) !important;
   transform: translateY(-2px);
+}
+
+[data-bs-theme="light"] .preset-chip.active {
+  background: var(--accent-gradient) !important;
+  border-color: var(--accent-primary) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px var(--accent-glow) !important;
+}
+
+/* Upload Screenshot Dropzone in Light Mode */
+[data-bs-theme="light"] #image-panel > div {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
 }
 
 /* Choose Redesign Theme Box in Light Mode */
@@ -231,7 +244,53 @@ body:has(#landing-page:not(.d-none)) .bg-3d-scene {
 }
 
 [data-bs-theme="light"] #flaw-filters button.active {
-  background: #4f46e5 !important;
+  background: var(--accent-primary) !important;
+  color: #ffffff !important;
+}
+
+/* Light Mode: Readable AI Mode & Audit Health Badges */
+[data-bs-theme="light"] #ai-mode-badge.text-warning,
+[data-bs-theme="light"] #audit-health-pill.text-warning {
+  background: #fef3c7 !important;
+  color: #92400e !important;
+  border-color: #f59e0b !important;
+}
+
+[data-bs-theme="light"] #ai-mode-badge.text-success,
+[data-bs-theme="light"] #audit-health-pill.text-success {
+  background: #d1fae5 !important;
+  color: #065f46 !important;
+  border-color: #10b981 !important;
+}
+
+[data-bs-theme="light"] #audit-health-pill.text-danger {
+  background: #fee2e2 !important;
+  color: #b91c1c !important;
+  border-color: #ef4444 !important;
+}
+
+/* Light Mode: Code Modal Toolbar & Download Button */
+[data-bs-theme="light"] #codeModal .modal-body > div:first-child {
+  background: #f1f5f9 !important;
+  border-bottom-color: #e2e8f0 !important;
+}
+
+[data-bs-theme="light"] #codeModal .modal-body > div:first-child .text-secondary {
+  color: #334155 !important;
+}
+
+[data-bs-theme="light"] #codeModal .modal-body > div:first-child .badge {
+  background: #e2e8f0 !important;
+  color: #0f172a !important;
+}
+
+[data-bs-theme="light"] #download-code-btn-modal {
+  color: #0369a1 !important;
+  border-color: #0284c7 !important;
+}
+
+[data-bs-theme="light"] #download-code-btn-modal:hover {
+  background: #0284c7 !important;
   color: #ffffff !important;
 }
 
@@ -278,9 +337,14 @@ body:has(#landing-page:not(.d-none)) .bg-3d-scene {
 
 /* Studio & Comparison Frames in Light Mode */
 [data-bs-theme="light"] .comparison-wrapper {
-  background: #0f172a !important;
+  background: #f1f5f9 !important;
   border: 1px solid #cbd5e1 !important;
   box-shadow: 0 20px 45px -12px rgba(15, 23, 42, 0.15) !important;
+}
+
+[data-bs-theme="light"] .before-layer,
+[data-bs-theme="light"] .after-layer {
+  background: #ffffff !important;
 }
 
 [data-bs-theme="light"] .slider-handle-button {
