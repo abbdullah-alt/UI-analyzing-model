@@ -92,6 +92,7 @@ THEMES = {
         "primary_color": "#fde047",
         "accent_gradient": "linear-gradient(135deg, #fde047 0%, #ca8a04 100%)",
         "btn_shadow": "0 8px 25px rgba(253, 224, 71, 0.45)",
+        "btn_text_color": "#0f172a",
         "is_light": False
     },
     "clean_light_minimal": {
@@ -125,6 +126,7 @@ THEMES = {
         "primary_color": "#f1f5f9",
         "accent_gradient": "linear-gradient(135deg, #ffffff 0%, #94a3b8 100%)",
         "btn_shadow": "0 8px 25px rgba(255, 255, 255, 0.35)",
+        "btn_text_color": "#0f172a",
         "is_light": False
     },
     "nordic_frost": {
@@ -136,6 +138,7 @@ THEMES = {
         "primary_color": "#22d3ee",
         "accent_gradient": "linear-gradient(135deg, #22d3ee 0%, #0ea5e9 100%)",
         "btn_shadow": "0 8px 25px rgba(34, 211, 238, 0.45)",
+        "btn_text_color": "#0f172a",
         "is_light": False
     },
     "solar_flare": {
@@ -180,6 +183,7 @@ THEMES = {
         "primary_color": "#a3e635",
         "accent_gradient": "linear-gradient(135deg, #a3e635 0%, #22c55e 100%)",
         "btn_shadow": "0 8px 25px rgba(163, 230, 53, 0.45)",
+        "btn_text_color": "#0f172a",
         "is_light": False
     },
     "pastel_lilac": {
@@ -202,6 +206,7 @@ def get_theme_palette(theme_key: Optional[str] = "midnight_slate") -> dict:
 
 def generate_form_redesign(t: dict) -> str:
     is_light = t.get("is_light", False)
+    btn_text = t.get("btn_text_color", "#ffffff")
     input_bg = "rgba(0,0,0,0.06)" if is_light else "rgba(15, 23, 42, 0.6)"
     input_border = "rgba(0,0,0,0.15)" if is_light else "rgba(255, 255, 255, 0.15)"
     input_text = "#0f172a" if is_light else "#f8fafc"
@@ -260,7 +265,7 @@ def generate_form_redesign(t: dict) -> str:
     }}
     .btn-gradient {{
       background: {t['accent_gradient']};
-      color: #ffffff !important;
+      color: {btn_text} !important;
       border: none;
       padding: 0.8rem 1.5rem;
       font-weight: 600;
@@ -272,7 +277,7 @@ def generate_form_redesign(t: dict) -> str:
       opacity: 0.95;
       transform: translateY(-2px);
       box-shadow: {t['btn_shadow']};
-      color: #ffffff !important;
+      color: {btn_text} !important;
     }}
     .theme-highlight-text {{
       color: {t['primary_color']} !important;
@@ -364,6 +369,7 @@ def generate_form_redesign(t: dict) -> str:
 
 def generate_landing_redesign(t: dict) -> str:
     is_light = t.get("is_light", False)
+    btn_text = t.get("btn_text_color", "#ffffff")
     badge_bg = "rgba(15, 23, 42, 0.06)" if is_light else "rgba(255, 255, 255, 0.12)"
     outline_btn_cls = "btn-outline-dark" if is_light else "btn-outline-light"
     return f"""<!DOCTYPE html>
@@ -406,7 +412,7 @@ def generate_landing_redesign(t: dict) -> str:
     }}
     .btn-gradient {{
       background: {t['accent_gradient']};
-      color: #ffffff !important;
+      color: {btn_text} !important;
       border: none;
       padding: 0.8rem 1.75rem;
       font-weight: 600;
@@ -417,7 +423,7 @@ def generate_landing_redesign(t: dict) -> str:
     .btn-gradient:hover {{
       transform: translateY(-2px);
       opacity: 0.95;
-      color: #ffffff !important;
+      color: {btn_text} !important;
     }}
     .feature-card {{
       background: {t['card_bg']};
@@ -479,6 +485,7 @@ def generate_landing_redesign(t: dict) -> str:
 
 def generate_navbar_redesign(t: dict) -> str:
     is_light = t.get("is_light", False)
+    btn_text = t.get("btn_text_color", "#ffffff")
     nav_text_cls = "text-dark" if is_light else "text-white"
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -505,7 +512,7 @@ def generate_navbar_redesign(t: dict) -> str:
     }}
     .btn-gradient {{
       background: {t['accent_gradient']};
-      color: #ffffff !important;
+      color: {btn_text} !important;
       border: none;
       font-weight: 600;
       border-radius: 50px;
@@ -849,10 +856,10 @@ Perform a thorough design audit:
    - Requested Color Theme: '{palette['name']}'.
    - Theme Background: {palette['bg']}, Card: {palette['card_bg']}, Accent Gradient: {palette['accent_gradient']}.
    - Primary Accent & Highlight Color: {palette['primary_color']}.
-   - MAXIMUM READABILITY RULE: NEVER use dark, dull blue or dark purple text on dark backgrounds (like Midnight Slate).
-   - All text must pass WCAG AAA (contrast ratio >= 7:1 against its background).
-   - Headings must be crisp white (#ffffff). Body text must be clean light (#f1f5f9 or #e2e8f0).
-   - Any badges, icons, highlights, or links MUST use bright, highly readable {palette['primary_color']}.
+   - MAXIMUM READABILITY RULE: All text must pass WCAG AAA (contrast ratio >= 7:1 against its background).
+   - {"LIGHT THEME TEXT RULE: This is a LIGHT theme. Headings MUST be dark (" + palette['text_color'] + " / #0f172a) and body text MUST be dark slate (#334155). NEVER use white text on light cards or light backgrounds." if palette.get("is_light") else "DARK THEME TEXT RULE: Headings must be crisp white (#ffffff), body text must be clean light (#f1f5f9 or #e2e8f0), and muted captions must be #cbd5e1. NEVER use text-dark, text-black, #000, #212529, or dark blue/purple text on dark backgrounds."}
+   - Button text on primary gradient buttons must use {palette.get('btn_text_color', '#ffffff')} for crisp contrast.
+   - Any badges, icons, highlights, or links MUST use high-contrast {palette['primary_color']}.
    CRITICAL RESPONSIVE DESIGN REQUIREMENTS (DESKTOP / TABLET / MOBILE):
    - Always include `<meta name="viewport" content="width=device-width, initial-scale=1.0">` and `overflow-x: hidden`.
    - Use true mobile-first Bootstrap 5 breakpoints so the layout visibly reflows across Desktop (1200px+), Tablet (768px), and Mobile (390px): e.g. `col-12 col-sm-6` for form pairs, `col-12 col-md-6 col-lg-4` for cards, `d-grid d-sm-flex` for CTA button groups, and `navbar-expand-lg` with a working Bootstrap toggler for navbars.
