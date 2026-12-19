@@ -224,6 +224,7 @@ def generate_form_redesign(t: dict) -> str:
       font-family: system-ui, -apple-system, sans-serif;
       padding: 2rem 1rem;
       color: {t['text_color']};
+      overflow-x: hidden;
     }}
     h1, h2, h3, h4, h5, h6 {{
       color: {t['text_color']} !important;
@@ -246,6 +247,7 @@ def generate_form_redesign(t: dict) -> str:
       border: 1px solid {input_border};
       color: {input_text};
       padding: 0.75rem 1rem;
+      font-size: 16px;
     }}
     .form-control:focus {{
       background: {input_bg};
@@ -257,10 +259,10 @@ def generate_form_redesign(t: dict) -> str:
       background: {t['accent_gradient']};
       color: #ffffff !important;
       border: none;
-      padding: 0.75rem 1.5rem;
+      padding: 0.8rem 1.5rem;
       font-weight: 600;
-      border-radius: 0.5rem;
-      transition: all 0.2s ease;
+      border-radius: 0.65rem;
+      transition: transform 0.16s ease, opacity 0.2s ease;
       box-shadow: {t['btn_shadow']};
     }}
     .btn-gradient:hover {{
@@ -273,27 +275,65 @@ def generate_form_redesign(t: dict) -> str:
       color: {t['primary_color']} !important;
       font-weight: 700;
     }}
+    .trust-pills {{
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem;
+    }}
+    .trust-pill {{
+      font-size: 0.75rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid {t['card_border']};
+      background: {input_bg};
+      color: {t['text_color']};
+    }}
+    @media (max-width: 768px) {{
+      body {{
+        padding: 1.25rem 0.75rem;
+      }}
+      .card-redesign {{
+        border-radius: 1rem;
+      }}
+    }}
+    @media (max-width: 480px) {{
+      body {{
+        align-items: flex-start;
+        padding: 1rem 0.5rem;
+      }}
+      .card-redesign {{
+        padding: 1.25rem !important;
+      }}
+      .form-title {{
+        font-size: 1.45rem !important;
+      }}
+    }}
   </style>
 </head>
 <body>
   <div class="container">
     <div class="row justify-content-center">
-      <div class="col-12 col-md-8 col-lg-5">
-        <div class="card card-redesign p-4 p-md-5">
-          <div class="text-center mb-4">
-            <div class="d-inline-flex p-3 rounded-circle mb-3" style="background: rgba(255,255,255,0.1); color: {t['primary_color']}; border: 1.5px solid {t['primary_color']};">
-              <i class="bi bi-shield-check fs-2"></i>
+      <div class="col-12 col-sm-10 col-md-8 col-lg-5">
+        <div class="card card-redesign p-3 p-sm-4 p-md-5">
+          <div class="text-center mb-3 mb-sm-4">
+            <div class="d-inline-flex p-2 p-sm-3 rounded-circle mb-2 mb-sm-3" style="background: rgba(255,255,255,0.1); color: {t['primary_color']}; border: 1.5px solid {t['primary_color']};">
+              <i class="bi bi-shield-check fs-3 fs-sm-2"></i>
             </div>
-            <h2 class="fw-bold mb-1">Create Account</h2>
-            <p class="small theme-highlight-text mb-0">Active Theme: {t['name']}</p>
+            <h2 class="fw-bold mb-1 form-title">Create Account</h2>
+            <p class="small theme-highlight-text mb-2">Active Theme: {t['name']}</p>
+            <div class="trust-pills">
+              <span class="trust-pill"><i class="bi bi-lock-fill me-1"></i>256-bit SSL</span>
+              <span class="trust-pill"><i class="bi bi-phone me-1"></i>Mobile Ready</span>
+            </div>
           </div>
           <form>
-            <div class="row g-2 mb-3">
-              <div class="col-6">
+            <div class="row g-2 g-sm-3 mb-3">
+              <div class="col-12 col-sm-6">
                 <label class="form-label small fw-semibold">First Name</label>
                 <input type="text" class="form-control" placeholder="Alex" required>
               </div>
-              <div class="col-6">
+              <div class="col-12 col-sm-6">
                 <label class="form-label small fw-semibold">Last Name</label>
                 <input type="text" class="form-control" placeholder="Taylor" required>
               </div>
@@ -339,30 +379,36 @@ def generate_landing_redesign(t: dict) -> str:
       align-items: center;
       justify-content: center;
       font-family: system-ui, -apple-system, sans-serif;
-      padding: 3rem 1rem;
+      padding: 2.5rem 1rem;
       color: {t['text_color']};
+      overflow-x: hidden;
     }}
     h1, h2, h3, h4, h5, h6 {{
       color: {t['text_color']} !important;
+    }}
+    .hero-title {{
+      font-size: clamp(1.85rem, 4.5vw, 3.25rem);
+      line-height: 1.15;
     }}
     .badge-theme {{
       background: {badge_bg} !important;
       border: 1.5px solid {t['primary_color']} !important;
       color: {t['primary_color']} !important;
-      padding: 0.45rem 1.2rem;
+      padding: 0.4rem 1rem;
       border-radius: 50px;
-      font-size: 0.88rem;
+      font-size: clamp(0.74rem, 2vw, 0.88rem);
       font-weight: 700;
       letter-spacing: 0.3px;
+      display: inline-block;
     }}
     .btn-gradient {{
       background: {t['accent_gradient']};
       color: #ffffff !important;
       border: none;
-      padding: 0.85rem 2rem;
+      padding: 0.8rem 1.75rem;
       font-weight: 600;
       border-radius: 50px;
-      transition: all 0.25s ease;
+      transition: transform 0.16s ease, opacity 0.2s ease;
       box-shadow: {t['btn_shadow']};
     }}
     .btn-gradient:hover {{
@@ -374,39 +420,53 @@ def generate_landing_redesign(t: dict) -> str:
       background: {t['card_bg']};
       border: 1px solid {t['card_border']};
       border-radius: 1rem;
-      padding: 1.5rem;
+      padding: 1.35rem;
       color: {t['text_color']};
+      height: 100%;
     }}
     .text-primary, a {{
       color: {t['primary_color']} !important;
       font-weight: 600;
     }}
+    @media (max-width: 576px) {{
+      body {{
+        align-items: flex-start;
+        padding: 1.25rem 0.5rem;
+      }}
+    }}
   </style>
 </head>
 <body>
-  <div class="container text-center py-5">
+  <div class="container text-center py-3 py-md-5">
     <div class="d-inline-block mb-3">
       <span class="badge-theme"><i class="bi bi-stars me-1"></i> WCAG AAA Accessible • {t['name']}</span>
     </div>
-    <h1 class="display-4 fw-bold mb-3">Enterprise Cloud Orchestration</h1>
-    <p class="lead mb-4 mx-auto opacity-90" style="max-width: 680px; color: {t['text_color']};">Ultra high contrast visual hierarchy with bold typography and instant responsive readability.</p>
-    <div class="d-flex justify-content-center gap-3 mb-5">
+    <h1 class="hero-title fw-bold mb-3">Enterprise Cloud Orchestration</h1>
+    <p class="lead mb-4 mx-auto opacity-90" style="max-width: 680px; color: {t['text_color']}; font-size: clamp(0.95rem, 2.2vw, 1.2rem);">Ultra high contrast visual hierarchy with bold typography and responsive readability across desktop, tablet, and mobile.</p>
+    <div class="d-grid d-sm-flex justify-content-sm-center gap-2 gap-sm-3 mb-4 mb-md-5">
       <button class="btn btn-gradient">Deploy Production Cluster</button>
-      <button class="btn {outline_btn_cls} rounded-pill px-4">View Live Metrics</button>
+      <button class="btn {outline_btn_cls} rounded-pill px-4 py-2">View Live Metrics</button>
     </div>
-    <div class="row g-4 justify-content-center text-start">
-      <div class="col-12 col-md-4">
+    <div class="row g-3 g-md-4 justify-content-center text-start">
+      <div class="col-12 col-sm-6 col-lg-4">
         <div class="feature-card">
           <i class="bi bi-shield-check fs-3" style="color: {t['primary_color']};"></i>
           <h5 class="fw-bold mt-2">Zero Trust Security</h5>
           <p class="small mb-0 opacity-85" style="color: {t['text_color']};">Automated policy checks and compliance auditing.</p>
         </div>
       </div>
-      <div class="col-12 col-md-4">
+      <div class="col-12 col-sm-6 col-lg-4">
         <div class="feature-card">
           <i class="bi bi-lightning-charge fs-3" style="color: {t['primary_color']};"></i>
           <h5 class="fw-bold mt-2">Edge Routing</h5>
           <p class="small mb-0 opacity-85" style="color: {t['text_color']};">Sub-millisecond latency across 40 worldwide zones.</p>
+        </div>
+      </div>
+      <div class="col-12 col-sm-12 col-lg-4">
+        <div class="feature-card">
+          <i class="bi bi-phone fs-3" style="color: {t['primary_color']};"></i>
+          <h5 class="fw-bold mt-2">Adaptive Layouts</h5>
+          <p class="small mb-0 opacity-85" style="color: {t['text_color']};">Reflows cleanly from 3-column desktop to 2-column tablet and 1-column mobile.</p>
         </div>
       </div>
     </div>
@@ -485,18 +545,24 @@ def generate_navbar_redesign(t: dict) -> str:
     </div>
   </nav>
 
-  <div class="container py-5">
-    <div class="row g-4">
-      <div class="col-12 col-md-6">
-        <div class="content-box h-100">
-          <h4 class="fw-bold mb-3"><i class="bi bi-phone me-2" style="color: {t['primary_color']};"></i>Fully Fluid Mobile View</h4>
-          <p class="opacity-90" style="color: {t['text_color']};">Replaced hardcoded 1400px width with automatic Bootstrap grid classes (col-12 col-md-6). No horizontal overflow.</p>
+  <div class="container py-3 py-md-5">
+    <div class="row g-3 g-md-4">
+      <div class="col-12 col-md-6 col-lg-4">
+        <div class="content-box h-100 p-3 p-md-4">
+          <h5 class="fw-bold mb-2"><i class="bi bi-phone me-2" style="color: {t['primary_color']};"></i>Fully Fluid Mobile View</h5>
+          <p class="small opacity-90 mb-0" style="color: {t['text_color']};">Replaced hardcoded 1400px width with responsive Bootstrap grid classes (col-12 col-md-6 col-lg-4). Zero horizontal overflow.</p>
         </div>
       </div>
-      <div class="col-12 col-md-6">
-        <div class="content-box h-100">
-          <h4 class="fw-bold mb-3"><i class="bi bi-palette me-2" style="color: {t['primary_color']};"></i>Active Palette: <span style="color: {t['primary_color']}; font-weight: 700;">{t['name']}</span></h4>
-          <p class="opacity-90" style="color: {t['text_color']};">Theme colors update smoothly on the fly without having to re-scan the original layout.</p>
+      <div class="col-12 col-md-6 col-lg-4">
+        <div class="content-box h-100 p-3 p-md-4">
+          <h5 class="fw-bold mb-2"><i class="bi bi-tablet me-2" style="color: {t['primary_color']};"></i>Tablet Breakpoint Ready</h5>
+          <p class="small opacity-90 mb-0" style="color: {t['text_color']};">Adapts smoothly into a balanced 2-column tablet grid at 768px and collapses navigation into an accessible menu drawer.</p>
+        </div>
+      </div>
+      <div class="col-12 col-lg-4">
+        <div class="content-box h-100 p-3 p-md-4">
+          <h5 class="fw-bold mb-2"><i class="bi bi-palette me-2" style="color: {t['primary_color']};"></i>Active Palette: <span style="color: {t['primary_color']}; font-weight: 700;">{t['name']}</span></h5>
+          <p class="small opacity-90 mb-0" style="color: {t['text_color']};">Theme colors update smoothly on the fly without having to re-scan the original layout.</p>
         </div>
       </div>
     </div>
@@ -784,6 +850,10 @@ Perform a thorough design audit:
    - All text must pass WCAG AAA (contrast ratio >= 7:1 against its background).
    - Headings must be crisp white (#ffffff). Body text must be clean light (#f1f5f9 or #e2e8f0).
    - Any badges, icons, highlights, or links MUST use bright, highly readable {palette['primary_color']}.
+   CRITICAL RESPONSIVE DESIGN REQUIREMENTS (DESKTOP / TABLET / MOBILE):
+   - Always include `<meta name="viewport" content="width=device-width, initial-scale=1.0">` and `overflow-x: hidden`.
+   - Use true mobile-first Bootstrap 5 breakpoints so the layout visibly reflows across Desktop (1200px+), Tablet (768px), and Mobile (390px): e.g. `col-12 col-sm-6` for form pairs, `col-12 col-md-6 col-lg-4` for cards, `d-grid d-sm-flex` for CTA button groups, and `navbar-expand-lg` with a working Bootstrap toggler for navbars.
+   - Use fluid `clamp()` typography, touch-friendly `16px` inputs on mobile, and `@media (max-width: 768px)` / `@media (max-width: 480px)` rules so there is zero horizontal clipping or overflow at 768px or 390px.
 
 {code_context}
 
