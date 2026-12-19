@@ -17,6 +17,8 @@ let waitStartTime = 0;
 let lastPreviewImageUrl = null;
 let lastBeforeImageUrl = null;
 let resumeParticleLogo = null;
+let activeStudioAbortController = null;
+let studioRequestSeq = 0;
 
 function startWaitTimers() {
   if (!$("#studio-wait-timer").length) return;
@@ -190,6 +192,13 @@ function setupEventListeners() {
     setViewportMode($(this).data("width") || "100%");
   });
 
+  // Auto-enable Before/After toggle buttons on actual phone/tablet screens
+  if (window.innerWidth <= 576) {
+    setViewportMode("390px");
+  } else if (window.innerWidth <= 768) {
+    setViewportMode("768px");
+  }
+
   // Tablet & Mobile Before/After View Buttons
   $("#device-view-toggle .device-view-btn").on("click", function () {
     const view = $(this).data("view");
@@ -271,6 +280,13 @@ function applyPreset(key) {
 }
 
 async function restyleCurrentDesign(selectedTheme) {
+  if (activeStudioAbortController) {
+    activeStudioAbortController.abort();
+  }
+  const controller = new AbortController();
+  activeStudioAbortController = controller;
+  const reqId = ++studioRequestSeq;
+
   const studioOverlay = $("#studio-processing-overlay");
   studioOverlay.removeClass("d-none");
   startWaitTimers();
@@ -282,7 +298,8 @@ async function restyleCurrentDesign(selectedTheme) {
 
     const response = await fetch(`${API_BASE_URL}/api/restyle`, {
       method: "POST",
-      body: formData
+      body: formData,
+      signal: controller.signal
     });
 
     if (!response.ok) {
@@ -291,19 +308,25 @@ async function restyleCurrentDesign(selectedTheme) {
     }
 
     const data = await response.json();
+    if (reqId !== studioRequestSeq) return;
     if (data.redesigned_html) {
       currentRedesignedHtml = data.redesigned_html;
       const afterIframe = document.getElementById("after-iframe");
       if (afterIframe) afterIframe.srcdoc = currentRedesignedHtml;
       updateCodeModal(currentRedesignedHtml);
       updateAIModeBadge(data);
+      updateLatestHistoryRedesign(currentRedesignedHtml, selectedTheme);
     }
   } catch (error) {
+    if (error && error.name === "AbortError") return;
     console.error("Restyle error:", error);
     showToast(`Could not restyle design: ${error.message}`, "danger");
   } finally {
-    stopWaitTimers();
-    studioOverlay.addClass("d-none");
+    if (reqId === studioRequestSeq) {
+      stopWaitTimers();
+      studioOverlay.addClass("d-none");
+      activeStudioAbortController = null;
+    }
   }
 }
 
@@ -317,6 +340,13 @@ async function refineCurrentDesign() {
     showToast("Enter a refinement instruction first.", "warning");
     return;
   }
+
+  if (activeStudioAbortController) {
+    activeStudioAbortController.abort();
+  }
+  const controller = new AbortController();
+  activeStudioAbortController = controller;
+  const reqId = ++studioRequestSeq;
 
   const studioOverlay = $("#studio-processing-overlay");
   const refineBtn = $("#refine-btn");
@@ -332,7 +362,8 @@ async function refineCurrentDesign() {
 
     const response = await fetch(`${API_BASE_URL}/api/refine`, {
       method: "POST",
-      body: formData
+      body: formData,
+      signal: controller.signal
     });
 
     if (!response.ok) {
@@ -341,22 +372,28 @@ async function refineCurrentDesign() {
     }
 
     const data = await response.json();
+    if (reqId !== studioRequestSeq) return;
     if (data.redesigned_html) {
       currentRedesignedHtml = data.redesigned_html;
       const afterIframe = document.getElementById("after-iframe");
       if (afterIframe) afterIframe.srcdoc = currentRedesignedHtml;
       updateCodeModal(currentRedesignedHtml);
       updateAIModeBadge(data);
+      updateLatestHistoryRedesign(currentRedesignedHtml, currentSelectedTheme);
       $("#refine-input").val("");
       showToast("Refinement applied to redesign!", "success");
     }
   } catch (error) {
+    if (error && error.name === "AbortError") return;
     console.error("Refine error:", error);
     showToast(`Could not apply refinement: ${error.message}`, "danger");
   } finally {
-    stopWaitTimers();
-    studioOverlay.addClass("d-none");
-    refineBtn.prop("disabled", false);
+    if (reqId === studioRequestSeq) {
+      stopWaitTimers();
+      studioOverlay.addClass("d-none");
+      refineBtn.prop("disabled", false);
+      activeStudioAbortController = null;
+    }
   }
 }
 
@@ -381,10 +418,6 @@ async function performUIAudit(shouldScroll = true) {
   if (inputMode === "html") {
     rawHtml = $("#ui-html-input").val().trim();
     if (!rawHtml) {
-      if (currentRedesignedHtml) {
-        await restyleCurrentDesign(currentSelectedTheme);
-        return;
-      }
       if (shouldScroll) showToast("Please paste HTML code or choose a demo preset.", "warning");
       return;
     }
@@ -712,12 +745,14 @@ function renderFilteredCritiques() {
     });
   } else {
     let emptyMsg = "No flaws found in this filter!";
+    const safeCat = escapeHtml(currentFilterCategory);
+    const safeSev = escapeHtml(currentFilterSeverity);
     if (currentFilterCategory !== "all" && currentFilterSeverity !== "all") {
-      emptyMsg = `No <strong>${currentFilterCategory}</strong> flaws found with <strong>${currentFilterSeverity}</strong> severity.`;
+      emptyMsg = `No <strong>${safeCat}</strong> flaws found with <strong>${safeSev}</strong> severity.`;
     } else if (currentFilterCategory !== "all") {
-      emptyMsg = `No flaws found in the <strong>${currentFilterCategory}</strong> category.`;
+      emptyMsg = `No flaws found in the <strong>${safeCat}</strong> category.`;
     } else if (currentFilterSeverity !== "all") {
-      emptyMsg = `No flaws found with <strong>${currentFilterSeverity}</strong> severity.`;
+      emptyMsg = `No flaws found with <strong>${safeSev}</strong> severity.`;
     }
 
     container.html(`
@@ -798,6 +833,27 @@ function updateProgressBar(metric, score) {
   }
 }
 
+function persistHistorySafely(history) {
+  const list = Array.isArray(history) ? [...history] : [];
+  while (list.length > 0) {
+    try {
+      localStorage.setItem("ui_roast_history", JSON.stringify(list));
+      return;
+    } catch (e) {
+      // Drop oldest entry if storage quota is exceeded
+      list.pop();
+    }
+  }
+}
+
+function updateLatestHistoryRedesign(redesignedHtml, themeKey) {
+  const history = getStoredHistory();
+  if (!history.length || !history[0].data) return;
+  history[0].data.redesigned_html = redesignedHtml;
+  if (themeKey) history[0].theme = themeKey;
+  persistHistorySafely(history);
+}
+
 // Client State: LocalStorage History (Last 5)
 function saveAuditToHistory(tone, inputMode, resultData, originalHtml = "") {
   const history = getStoredHistory();
@@ -817,7 +873,7 @@ function saveAuditToHistory(tone, inputMode, resultData, originalHtml = "") {
     history.pop();
   }
 
-  localStorage.setItem("ui_roast_history", JSON.stringify(history));
+  persistHistorySafely(history);
   loadAuditHistory();
 }
 
@@ -851,25 +907,30 @@ function loadAuditHistory() {
     const scoreColor = item.overallScore >= 75 ? "text-success" : item.overallScore >= 45 ? "text-warning" : "text-danger";
     const badgeBg = item.overallScore >= 75 ? "bg-success" : item.overallScore >= 45 ? "bg-warning text-dark" : "bg-danger";
 
+    const safeScore = escapeHtml(item.overallScore);
+    const safeMode = escapeHtml(item.inputMode || "HTML");
+    const safeTime = escapeHtml(item.timestamp || "");
+    const safeFlawCount = item.data && Array.isArray(item.data.critiques) ? item.data.critiques.length : 0;
+
     const entry = $(`
       <div class="history-card-detailed">
         <div class="d-flex justify-content-between align-items-center mb-2">
           <div class="d-flex align-items-center gap-2">
             <span class="badge ${badgeBg} rounded-pill px-2 py-1 font-monospace fw-bold" style="font-size: 0.72rem;">
-              Score: ${item.overallScore}/100
+              Score: ${safeScore}/100
             </span>
             <span class="badge bg-secondary bg-opacity-25 text-light text-capitalize" style="font-size: 0.68rem;">
-              ${item.inputMode || 'HTML'}
+              ${safeMode}
             </span>
           </div>
           <span class="small text-secondary font-monospace" style="font-size: 0.72rem;">
-            <i class="bi bi-clock me-1"></i>${item.timestamp}
+            <i class="bi bi-clock me-1"></i>${safeTime}
           </span>
         </div>
 
         <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top border-secondary border-opacity-25">
           <span class="small text-secondary">
-            ${item.data.critiques ? item.data.critiques.length : 0} Flaws Identified
+            ${safeFlawCount} Flaws Identified
           </span>
           <button class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1 font-monospace" style="font-size: 0.75rem;">
             <i class="bi bi-arrow-counterclockwise me-1"></i>Restore View
@@ -883,11 +944,17 @@ function loadAuditHistory() {
         currentOriginalHtml = item.originalHtml;
         $("#ui-html-input").val(item.originalHtml);
         updateBeforePreview(item.originalHtml, null);
+      } else {
+        currentOriginalHtml = "";
+        updateBeforePreview(
+          `<!DOCTYPE html><html><body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;background:#0f172a;color:#94a3b8;text-align:center;padding:2rem;"><div><p style="font-size:1rem;font-weight:600;color:#e2e8f0;margin-bottom:0.5rem;">Screenshot Audit Restored</p><p style="font-size:0.85rem;margin:0;">Original uploaded screenshots are not persisted in browser history. Switch to After (AI Redesign) to inspect the redesigned UI.</p></div></body></html>`,
+          null
+        );
       }
       if (item.theme) {
         currentSelectedTheme = item.theme;
         $(".theme-palette-chip").removeClass("active");
-        $(`.theme-palette-chip[data-theme='${item.theme}']`).addClass("active");
+        $(".theme-palette-chip").filter((_, el) => el.dataset.theme === item.theme).addClass("active");
         applyRedesignThemeAccent(item.theme);
       }
       renderAuditResults(item.data);
