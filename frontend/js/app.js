@@ -171,7 +171,8 @@ function setupEventListeners() {
     $("#viewport-switcher button").removeClass("active");
     $(this).addClass("active");
     const width = $(this).data("width") || "100%";
-    $("#comparison-box").css("max-width", width);
+    const mode = width === "390px" ? "mobile" : width === "768px" ? "tablet" : "desktop";
+    $("#comparison-box").attr("data-viewport", mode).css("max-width", width);
   });
 
   // Image Upload Preview

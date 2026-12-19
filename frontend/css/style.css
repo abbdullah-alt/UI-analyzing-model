@@ -858,6 +858,19 @@ body {
   min-height: 580px;
 }
 
+.comparison-wrapper[data-viewport="tablet"] {
+  border-width: 2px;
+  border-color: var(--accent-primary);
+  box-shadow: 0 30px 65px -15px rgba(0, 0, 0, 0.9), 0 0 28px -6px var(--accent-glow);
+}
+
+.comparison-wrapper[data-viewport="mobile"] {
+  border-width: 3px;
+  border-color: var(--accent-primary);
+  border-radius: 34px;
+  box-shadow: 0 30px 65px -15px rgba(0, 0, 0, 0.92), 0 0 30px -6px var(--accent-glow);
+}
+
 .comparison-layer {
   position: absolute;
   inset: 0;
@@ -1215,6 +1228,20 @@ header, main, footer {
   display: block;
   width: 300px;
   height: 300px;
+}
+
+/* Entering Page CTA Button: matches the website's signature flame palette */
+#enter-studio-btn {
+  background: linear-gradient(135deg, #ea580c 0%, #f97316 52%, #e11d48 100%) !important;
+  box-shadow: 0 10px 28px -6px rgba(249, 115, 22, 0.5) !important;
+  color: #ffffff !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #enter-studio-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 34px -6px rgba(249, 115, 22, 0.65), 0 0 22px rgba(251, 113, 133, 0.35) !important;
+  }
 }
 
 /* Tone Selector, Viewport Switcher & Refinement Bar */
