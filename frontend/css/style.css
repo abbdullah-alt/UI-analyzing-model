@@ -23,9 +23,22 @@
   color: #cbd5e1 !important;
 }
 
-/* Prevent ambient 3D flame from ghosting behind the landing particle flame */
+/* Bold 3D orbital background animation on the home/landing page (hide duplicate inner icon behind particle flame) */
 body:has(#landing-page:not(.d-none)) .bg-3d-scene {
-  opacity: 0 !important;
+  opacity: 0.42 !important;
+}
+
+[data-bs-theme="light"] body:has(#landing-page:not(.d-none)) .bg-3d-scene {
+  opacity: 0.5 !important;
+}
+
+body:has(#landing-page:not(.d-none)) .bg-3d-scene .logo-ring {
+  border-width: 3.5px;
+  box-shadow: inset 0 0 36px rgba(236, 72, 153, 0.45), 0 0 28px rgba(99, 102, 241, 0.35);
+}
+
+body:has(#landing-page:not(.d-none)) .bg-3d-scene .logo-core-icon {
+  opacity: 0;
 }
 
 /* ========================================================
