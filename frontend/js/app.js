@@ -142,12 +142,6 @@ function setupEventListeners() {
     }
   });
 
-  // Critique Tone Selector
-  $("#tone-selector button").on("click", function () {
-    $("#tone-selector button").removeClass("active");
-    $(this).addClass("active");
-  });
-
   // Sync active theme accent color on initial load
   applyRedesignThemeAccent(currentSelectedTheme);
 
@@ -367,7 +361,7 @@ async function refineCurrentDesign() {
 }
 
 function getActiveTone() {
-  return $("#tone-selector button.active").data("tone") || "constructive";
+  return "constructive";
 }
 
 function getActiveInputMode() {

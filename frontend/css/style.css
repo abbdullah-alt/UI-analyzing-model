@@ -1378,8 +1378,7 @@ header, main, footer {
   }
 }
 
-/* Tone Selector, Viewport Switcher & Refinement Bar */
-#tone-selector button,
+/* Viewport Switcher & Refinement Bar */
 #viewport-switcher button,
 #flaw-filters button,
 #theme-mode-toggle,
@@ -1388,7 +1387,6 @@ header, main, footer {
   transition: transform 140ms var(--ease-out), background-color 160ms ease, color 160ms ease, border-color 160ms ease;
 }
 
-#tone-selector button:active,
 #viewport-switcher button:active,
 #flaw-filters button:active,
 #theme-mode-toggle:active,
@@ -1397,21 +1395,18 @@ header, main, footer {
   transform: scale(0.97);
 }
 
-#tone-selector button,
 #viewport-switcher button {
   color: var(--text-muted);
   background: transparent;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  #tone-selector button:hover,
   #viewport-switcher button:hover {
     color: #ffffff;
     background: rgba(255, 255, 255, 0.08);
   }
 }
 
-#tone-selector button.active,
 #viewport-switcher button.active {
   background: var(--accent-gradient) !important;
   color: #ffffff !important;
@@ -1423,24 +1418,20 @@ header, main, footer {
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-[data-bs-theme="light"] #tone-selector,
 [data-bs-theme="light"] #viewport-switcher {
   background: #f1f5f9 !important;
   border-color: #cbd5e1 !important;
 }
 
-[data-bs-theme="light"] #tone-selector button,
 [data-bs-theme="light"] #viewport-switcher button {
   color: #475569 !important;
 }
 
-[data-bs-theme="light"] #tone-selector button:hover,
 [data-bs-theme="light"] #viewport-switcher button:hover {
   background: #e2e8f0 !important;
   color: #0f172a !important;
 }
 
-[data-bs-theme="light"] #tone-selector button.active,
 [data-bs-theme="light"] #viewport-switcher button.active {
   color: #ffffff !important;
 }
