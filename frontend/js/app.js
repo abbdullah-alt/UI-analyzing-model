@@ -585,25 +585,33 @@ function setupFlawFilters() {
     renderFilteredCritiques();
   });
 
-  // Metric mini-tiles category click handlers (Contrast, Hierarchy, Spacing, Responsiveness)
-  $(document).on("click", ".metric-mini-tile[data-category]", function () {
-    const clickedCategory = $(this).data("category");
+  // Metric mini-tiles category click + keyboard handlers (Contrast, Hierarchy, Spacing, Responsiveness)
+  function toggleMetricCategory(tileEl) {
+    const clickedCategory = $(tileEl).data("category");
 
     if (currentFilterCategory.toLowerCase() === clickedCategory.toLowerCase()) {
-      // Toggle off if already active
       resetFlawCategoryFilter();
     } else {
-      // Set active category filter
       currentFilterCategory = clickedCategory;
-      $(".metric-mini-tile").removeClass("active-category-filter");
-      $(this).addClass("active-category-filter");
+      $(".metric-mini-tile").removeClass("active-category-filter").attr("aria-pressed", "false");
+      $(tileEl).addClass("active-category-filter").attr("aria-pressed", "true");
 
-      // Update badge indicator
       $("#active-category-name").text(clickedCategory);
       $("#active-category-indicator").removeClass("d-none");
     }
 
     renderFilteredCritiques();
+  }
+
+  $(document).on("click", ".metric-mini-tile[data-category]", function () {
+    toggleMetricCategory(this);
+  });
+
+  $(document).on("keydown", ".metric-mini-tile[data-category]", function (e) {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      toggleMetricCategory(this);
+    }
   });
 
   // Clear active category filter badge click
@@ -616,7 +624,7 @@ function setupFlawFilters() {
 
 function resetFlawCategoryFilter() {
   currentFilterCategory = "all";
-  $(".metric-mini-tile").removeClass("active-category-filter");
+  $(".metric-mini-tile").removeClass("active-category-filter").attr("aria-pressed", "false");
   $("#active-category-indicator").addClass("d-none");
 }
 

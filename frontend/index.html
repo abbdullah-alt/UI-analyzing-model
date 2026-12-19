@@ -192,7 +192,7 @@
           <div class="tab-content flex-grow-1" id="inputTabsContent">
             <!-- HTML/CSS Tab -->
             <div class="tab-pane fade show active h-100" id="html-panel" role="tabpanel">
-              <textarea id="ui-html-input" class="form-control bg-dark border-secondary text-light font-monospace h-100" style="min-height: 220px;" rows="9" placeholder="Paste dirty, unstyled, or broken HTML/CSS markup here..."></textarea>
+              <textarea id="ui-html-input" aria-label="Paste HTML and CSS source code" class="form-control bg-dark border-secondary text-light font-monospace h-100" style="min-height: 220px;" rows="9" placeholder="Paste dirty, unstyled, or broken HTML/CSS markup here..."></textarea>
             </div>
 
             <!-- Screenshot Upload Tab -->
@@ -200,7 +200,7 @@
               <div class="p-4 border border-dashed border-secondary rounded-3 text-center bg-dark bg-opacity-50 h-100 d-flex flex-column justify-content-center align-items-center">
                 <i class="bi bi-cloud-arrow-up fs-1 text-secondary mb-2"></i>
                 <p class="small text-secondary mb-2">Upload a PNG, JPG, or WebP screenshot of any UI</p>
-                <input class="form-control form-control-sm bg-dark border-secondary text-light w-75" type="file" id="ui-image-input" accept="image/*">
+                <input class="form-control form-control-sm bg-dark border-secondary text-light w-75" type="file" id="ui-image-input" aria-label="Upload UI screenshot image" accept="image/*">
                 <div id="image-preview-wrapper" class="mt-3 d-none">
                   <img id="image-upload-preview" src="" alt="Screenshot preview" class="img-fluid rounded border border-secondary" style="max-height: 140px;">
                 </div>
@@ -256,7 +256,7 @@
               <div class="col-12 col-sm">
                 <div class="row g-2">
                   <div class="col-6">
-                    <div class="metric-mini-tile p-2 rounded-3 cursor-pointer" data-category="Contrast" title="Click to filter critiques by Contrast">
+                    <div class="metric-mini-tile p-2 rounded-3 cursor-pointer" role="button" tabindex="0" aria-pressed="false" data-category="Contrast" title="Click to filter critiques by Contrast">
                       <div class="d-flex justify-content-between align-items-center gap-1 mb-1">
                         <span class="small text-secondary text-truncate"><i class="bi bi-circle-half me-1 text-primary"></i>Contrast</span>
                         <span id="score-contrast-val" class="fw-bold small text-nowrap">--%</span>
@@ -267,7 +267,7 @@
                     </div>
                   </div>
                   <div class="col-6">
-                    <div class="metric-mini-tile p-2 rounded-3 cursor-pointer" data-category="Hierarchy" title="Click to filter critiques by Hierarchy">
+                    <div class="metric-mini-tile p-2 rounded-3 cursor-pointer" role="button" tabindex="0" aria-pressed="false" data-category="Hierarchy" title="Click to filter critiques by Hierarchy">
                       <div class="d-flex justify-content-between align-items-center gap-1 mb-1">
                         <span class="small text-secondary text-truncate"><i class="bi bi-distribute-vertical me-1 text-info"></i>Hierarchy</span>
                         <span id="score-hierarchy-val" class="fw-bold small text-nowrap">--%</span>
@@ -278,7 +278,7 @@
                     </div>
                   </div>
                   <div class="col-6">
-                    <div class="metric-mini-tile p-2 rounded-3 cursor-pointer" data-category="Spacing" title="Click to filter critiques by Spacing">
+                    <div class="metric-mini-tile p-2 rounded-3 cursor-pointer" role="button" tabindex="0" aria-pressed="false" data-category="Spacing" title="Click to filter critiques by Spacing">
                       <div class="d-flex justify-content-between align-items-center gap-1 mb-1">
                         <span class="small text-secondary text-truncate"><i class="bi bi-aspect-ratio me-1 text-warning"></i>Spacing</span>
                         <span id="score-spacing-val" class="fw-bold small text-nowrap">--%</span>
@@ -289,7 +289,7 @@
                     </div>
                   </div>
                   <div class="col-6">
-                    <div class="metric-mini-tile p-2 rounded-3 cursor-pointer" data-category="Responsiveness" title="Click to filter critiques by Responsiveness">
+                    <div class="metric-mini-tile p-2 rounded-3 cursor-pointer" role="button" tabindex="0" aria-pressed="false" data-category="Responsiveness" title="Click to filter critiques by Responsiveness">
                       <div class="d-flex justify-content-between align-items-center gap-1 mb-1">
                         <span class="small text-secondary text-truncate"><i class="bi bi-phone me-1 text-success"></i>Responsive</span>
                         <span id="score-responsiveness-val" class="fw-bold small text-nowrap">--%</span>
@@ -310,7 +310,9 @@
               <h3 class="h6 fw-bold text-light mb-0"><i class="bi bi-bug text-danger me-1"></i>Detected Flaws & Fixes</h3>
               <span id="active-category-indicator" class="badge rounded-pill px-2 py-1 small d-none active-filter-badge">
                 <span id="active-category-name">Contrast</span>
-                <i class="bi bi-x-circle ms-1 cursor-pointer" id="clear-category-filter" title="Clear category filter"></i>
+                <button type="button" id="clear-category-filter" class="btn btn-link p-0 ms-1 text-reset border-0 lh-1 align-baseline" aria-label="Clear category filter" title="Clear category filter">
+                  <i class="bi bi-x-circle"></i>
+                </button>
               </span>
             </div>
             <div class="btn-group btn-group-sm rounded-pill p-1 bg-dark bg-opacity-50 border border-secondary border-opacity-25" role="group" id="flaw-filters">

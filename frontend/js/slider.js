@@ -34,6 +34,7 @@
           wrapper.style.setProperty("--split", `${pct}%`);
         }
         handle.style.left = `${pct}%`;
+        handle.setAttribute("aria-valuenow", String(Math.round(pct)));
       }
 
       function renderLoop() {
@@ -124,6 +125,36 @@
       wrapper.addEventListener("click", (e) => {
         if (isToggleMode() || e.target.closest(".slider-handle") || e.target.closest(".layer-badge")) return;
         setTargetFromClientX(e.clientX);
+      });
+
+      // Keyboard accessibility for comparison slider
+      handle.setAttribute("role", "slider");
+      handle.setAttribute("tabindex", "0");
+      handle.setAttribute("aria-label", "Compare Original UI and AI Redesign");
+      handle.setAttribute("aria-valuemin", "0");
+      handle.setAttribute("aria-valuemax", "100");
+      handle.setAttribute("aria-valuenow", "50");
+
+      handle.addEventListener("keydown", (e) => {
+        if (isToggleMode()) return;
+        const step = e.shiftKey ? 10 : 5;
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          targetSplit = Math.max(0, targetSplit - step);
+          triggerRender();
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          targetSplit = Math.min(100, targetSplit + step);
+          triggerRender();
+        } else if (e.key === "Home") {
+          e.preventDefault();
+          targetSplit = 0;
+          triggerRender();
+        } else if (e.key === "End") {
+          e.preventDefault();
+          targetSplit = 100;
+          triggerRender();
+        }
       });
     });
   }
