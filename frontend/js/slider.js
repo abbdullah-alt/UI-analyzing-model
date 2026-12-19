@@ -10,6 +10,7 @@
     wrappers.forEach((wrapper) => {
       const handle = wrapper.querySelector(".slider-handle");
       const handleBtn = wrapper.querySelector(".slider-handle-button");
+      const beforeLayer = wrapper.querySelector(".before-layer");
       if (!handle) return;
 
       let isDragging = false;
@@ -26,17 +27,24 @@
         wrapper.appendChild(dragOverlay);
       }
 
+      function applySplit(pct) {
+        if (beforeLayer) {
+          beforeLayer.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+        } else {
+          wrapper.style.setProperty("--split", `${pct}%`);
+        }
+        handle.style.left = `${pct}%`;
+      }
+
       function renderLoop() {
         const delta = targetSplit - currentSplit;
         if (Math.abs(delta) > 0.04) {
           currentSplit += delta * 0.28;
-          wrapper.style.setProperty("--split", `${currentSplit}%`);
-          handle.style.left = `${currentSplit}%`;
+          applySplit(currentSplit);
           rafId = requestAnimationFrame(renderLoop);
         } else {
           currentSplit = targetSplit;
-          wrapper.style.setProperty("--split", `${currentSplit}%`);
-          handle.style.left = `${currentSplit}%`;
+          applySplit(currentSplit);
           rafId = null;
         }
       }
@@ -61,6 +69,7 @@
       }
 
       function startDrag(e) {
+        if (isDragging) return;
         isDragging = true;
         handle.classList.add("is-dragging");
         wrapper.classList.add("is-active-drag");
