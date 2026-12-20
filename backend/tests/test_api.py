@@ -166,6 +166,23 @@ class TestAPI(unittest.TestCase):
         self.assertEqual(res.status_code, 200)
         self.assertIn("color: #0f172a !important;", res.json()["redesigned_html"])
 
+    def test_enforce_theme_contrast_dark_and_light(self):
+        from ai_service import enforce_theme_contrast, get_theme_palette
+
+        sample = '<!DOCTYPE html><html lang="en"><head><title>Test</title></head><body><p class="text-dark">Hello</p></body></html>'
+
+        dark_html = enforce_theme_contrast(sample, get_theme_palette("midnight_slate"))
+        self.assertIn('data-bs-theme="dark"', dark_html)
+        self.assertIn('id="theme-contrast-guard"', dark_html)
+        self.assertIn("--bs-body-color: #f8fafc;", dark_html)
+
+        # Switching to light theme replaces the guard idempotently
+        light_html = enforce_theme_contrast(dark_html, get_theme_palette("clean_light_minimal"))
+        self.assertIn('data-bs-theme="light"', light_html)
+        self.assertNotIn('data-bs-theme="dark"', light_html)
+        self.assertEqual(light_html.count('id="theme-contrast-guard"'), 1)
+        self.assertIn("--bs-body-color: #0f172a;", light_html)
+
 
 if __name__ == "__main__":
     unittest.main()
