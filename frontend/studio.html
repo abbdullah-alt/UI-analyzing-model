@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="dark">
+<html lang="en" data-bs-theme="dark" data-ui-theme="midnight">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -17,7 +17,7 @@
   <link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" rel="stylesheet">
   
   <!-- Custom Glassmorphism & Slider Styles -->
-  <link rel="stylesheet" href="css/style.css?v=12">
+  <link rel="stylesheet" href="css/style.css?v=13">
 </head>
 <body>
 
@@ -46,10 +46,23 @@
 
       <!-- Theme Switcher & Code Export -->
       <div class="d-flex align-items-center gap-2">
-        <button id="theme-mode-toggle" class="btn btn-sm btn-outline-secondary rounded-pill px-3" type="button" title="Toggle Dark / Light Mode">
-          <i id="theme-toggle-icon" class="bi bi-moon-stars-fill text-warning me-1"></i>
-          <span id="theme-toggle-text" class="small">Dark</span>
-        </button>
+        <div class="dropdown theme-switcher-dropdown">
+          <button id="theme-mode-toggle" class="btn btn-sm btn-outline-secondary rounded-pill px-3 d-inline-flex align-items-center gap-2 theme-picker-trigger" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Switch Website Theme">
+            <span class="theme-trigger-swatch" data-theme-swatch></span>
+            <i id="theme-toggle-icon" class="bi bi-moon-stars-fill text-warning" data-theme-icon></i>
+            <span id="theme-toggle-text" class="small fw-medium" data-theme-label>Midnight</span>
+            <i class="bi bi-chevron-down small opacity-75"></i>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end theme-picker-menu shadow-lg" aria-label="Choose interface theme">
+            <li class="px-3 pt-2 pb-1"><span class="theme-menu-heading">Interface Theme</span></li>
+            <li><button class="dropdown-item theme-option-btn active" type="button" data-ui-theme-option="midnight"><span class="theme-option-swatch" style="--sw-bg:#090d16;--sw-accent:#6366f1;"></span><span class="theme-option-info"><span class="theme-option-name">Midnight Dark</span><span class="theme-option-meta">Deep slate &amp; indigo</span></span><span class="theme-polarity-tag">Dark</span></button></li>
+            <li><button class="dropdown-item theme-option-btn" type="button" data-ui-theme-option="espresso"><span class="theme-option-swatch" style="--sw-bg:#16110e;--sw-accent:#d98a4e;"></span><span class="theme-option-info"><span class="theme-option-name">Espresso Noir</span><span class="theme-option-meta">Dark roast brown &amp; amber</span></span><span class="theme-polarity-tag">Dark</span></button></li>
+            <li><button class="dropdown-item theme-option-btn" type="button" data-ui-theme-option="obsidian"><span class="theme-option-swatch" style="--sw-bg:#0b1411;--sw-accent:#34d399;"></span><span class="theme-option-info"><span class="theme-option-name">Obsidian Forest</span><span class="theme-option-meta">Deep pine &amp; emerald</span></span><span class="theme-polarity-tag">Dark</span></button></li>
+            <li><button class="dropdown-item theme-option-btn" type="button" data-ui-theme-option="velvet"><span class="theme-option-swatch" style="--sw-bg:#140c16;--sw-accent:#f43f5e;"></span><span class="theme-option-info"><span class="theme-option-name">Crimson Velvet</span><span class="theme-option-meta">Charcoal plum &amp; rose</span></span><span class="theme-polarity-tag">Dark</span></button></li>
+            <li><hr class="dropdown-divider my-1 opacity-25"></li>
+            <li><button class="dropdown-item theme-option-btn" type="button" data-ui-theme-option="light"><span class="theme-option-swatch" style="--sw-bg:#f8fafc;--sw-accent:#4f46e5;"></span><span class="theme-option-info"><span class="theme-option-name">Basic Light</span><span class="theme-option-meta">Clean studio daylight</span></span><span class="theme-polarity-tag">Light</span></button></li>
+          </ul>
+        </div>
         <button id="download-code-btn" class="btn btn-sm btn-outline-light rounded-pill px-3" type="button" title="Download redesigned HTML">
           <i class="bi bi-download me-1"></i> Download
         </button>
@@ -157,8 +170,9 @@
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="js/theme.js?v=2"></script>
   <script src="js/presets.js"></script>
   <script src="js/slider.js?v=3"></script>
-  <script src="js/studio.js?v=2"></script>
+  <script src="js/studio.js?v=3"></script>
 </body>
 </html>
