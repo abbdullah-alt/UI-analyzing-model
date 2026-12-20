@@ -31,7 +31,7 @@ window.UI_PRESETS = {
 </body>
 </html>`,
     after: `<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -55,7 +55,9 @@ window.UI_PRESETS = {
       backdrop-filter: blur(16px);
       border-radius: 1rem;
       box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      color: #f8fafc;
     }
+    .text-secondary { color: #cbd5e1 !important; }
     .form-control {
       background: rgba(15, 23, 42, 0.6);
       border: 1px solid rgba(255, 255, 255, 0.15);
@@ -141,7 +143,7 @@ window.UI_PRESETS = {
 </body>
 </html>`,
     after: `<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -207,7 +209,7 @@ window.UI_PRESETS = {
 </body>
 </html>`,
     after: `<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -216,6 +218,7 @@ window.UI_PRESETS = {
   <style>
     body { background: #0b0f19; color: #f8fafc; font-family: system-ui, sans-serif; }
     .navbar { background: rgba(17, 24, 39, 0.9); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .text-secondary { color: #cbd5e1 !important; }
   </style>
 </head>
 <body>
