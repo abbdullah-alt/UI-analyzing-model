@@ -42,28 +42,14 @@ $(document).ready(function () {
 });
 
 function initStudioThemeMode() {
-  const savedMode = localStorage.getItem("ui_theme_mode") || "dark";
-  applyStudioThemeMode(savedMode);
-  $("#theme-mode-toggle").on("click", function () {
-    const current = document.documentElement.getAttribute("data-bs-theme") || "dark";
-    const next = current === "dark" ? "light" : "dark";
-    applyStudioThemeMode(next);
-    localStorage.setItem("ui_theme_mode", next);
-  });
+  if (window.StudioTheme && typeof window.StudioTheme.init === "function") {
+    window.StudioTheme.init();
+  }
 }
 
 function applyStudioThemeMode(mode) {
-  document.documentElement.setAttribute("data-bs-theme", mode);
-  const icon = $("#theme-toggle-icon");
-  const text = $("#theme-toggle-text");
-  if (mode === "light") {
-    icon.removeClass("bi-moon-stars-fill").addClass("bi-sun-fill");
-    text.text("Light");
-    $("#theme-mode-toggle").removeClass("btn-outline-secondary").addClass("btn-outline-dark");
-  } else {
-    icon.removeClass("bi-sun-fill").addClass("bi-moon-stars-fill");
-    text.text("Dark");
-    $("#theme-mode-toggle").removeClass("btn-outline-dark").addClass("btn-outline-secondary");
+  if (window.StudioTheme && typeof window.StudioTheme.apply === "function") {
+    window.StudioTheme.apply(mode, true);
   }
 }
 
