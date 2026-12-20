@@ -204,6 +204,146 @@ def get_theme_palette(theme_key: Optional[str] = "midnight_slate") -> dict:
         return THEMES["midnight_slate"]
     return THEMES[theme_key]
 
+
+_CONTRAST_GUARD_RE = re.compile(
+    r'<style\s+id=["\']theme-contrast-guard["\'][^>]*>.*?</style>\s*',
+    flags=re.IGNORECASE | re.DOTALL,
+)
+
+
+def enforce_theme_contrast(html: str, palette: dict) -> str:
+    """Ensure redesigned HTML has readable text contrast matching the selected improvement theme."""
+    if not html or not isinstance(html, str):
+        return html
+
+    is_light = bool(palette.get("is_light", False))
+    bs_theme = "light" if is_light else "dark"
+    text_color = palette.get("text_color", "#0f172a" if is_light else "#ffffff")
+    primary_color = palette.get("primary_color", "#1d4ed8" if is_light else "#38bdf8")
+    card_border = palette.get("card_border", "rgba(15, 23, 42, 0.15)" if is_light else "rgba(255, 255, 255, 0.16)")
+    btn_text = palette.get("btn_text_color", "#ffffff")
+
+    # Remove any previous guard block so restyle/refine stays idempotent
+    cleaned = _CONTRAST_GUARD_RE.sub("", html)
+
+    # Set or normalize data-bs-theme on <html>
+    if re.search(r"<html\b[^>]*>", cleaned, flags=re.IGNORECASE):
+        def _update_html_tag(match: re.Match) -> str:
+            tag = match.group(0)
+            if re.search(r'\bdata-bs-theme\s*=\s*["\'][^"\']*["\']', tag, flags=re.IGNORECASE):
+                return re.sub(
+                    r'\bdata-bs-theme\s*=\s*["\'][^"\']*["\']',
+                    f'data-bs-theme="{bs_theme}"',
+                    tag,
+                    count=1,
+                    flags=re.IGNORECASE,
+                )
+            return tag[:-1] + f' data-bs-theme="{bs_theme}">'
+
+        cleaned = re.sub(r"<html\b[^>]*>", _update_html_tag, cleaned, count=1, flags=re.IGNORECASE)
+
+    if is_light:
+        guard_css = f"""<style id="theme-contrast-guard">
+    :root, [data-bs-theme="light"] {{
+      --bs-body-color: {text_color};
+      --bs-secondary-color: #334155;
+      --bs-tertiary-color: #475569;
+      --bs-heading-color: {text_color};
+      --bs-emphasis-color: {text_color};
+      --bs-link-color: {primary_color};
+      --bs-border-color: {card_border};
+    }}
+    body {{
+      color: {text_color};
+    }}
+    h1, h2, h3, h4, h5, h6 {{
+      color: {text_color};
+    }}
+    :not(.btn):not(.badge):not(.bg-dark):not(.bg-black):not(.bg-primary):not(.bg-secondary):not(.bg-success):not(.bg-danger):not(.bg-info):not(.navbar-dark) > .text-white,
+    :not(.btn):not(.badge):not(.bg-dark):not(.bg-black):not(.bg-primary):not(.bg-secondary):not(.bg-success):not(.bg-danger):not(.bg-info):not(.navbar-dark) > .text-light,
+    body > .text-white,
+    body > .text-light,
+    .card:not(.bg-dark):not(.bg-black):not(.bg-primary) .text-white:not(.btn):not(.badge),
+    .card:not(.bg-dark):not(.bg-black):not(.bg-primary) .text-light:not(.btn):not(.badge) {{
+      color: {text_color} !important;
+    }}
+    .text-muted, .text-secondary, .text-body-secondary, .form-text {{
+      color: #475569 !important;
+    }}
+    .form-control, .form-select, input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]), textarea {{
+      color: #0f172a;
+    }}
+    .form-control::placeholder, input::placeholder, textarea::placeholder {{
+      color: rgba(15, 23, 42, 0.52);
+    }}
+    .btn-primary, .btn-accent, .btn-gradient {{
+      color: {btn_text} !important;
+    }}
+  </style>"""
+    else:
+        guard_css = f"""<style id="theme-contrast-guard">
+    :root, [data-bs-theme="dark"] {{
+      --bs-body-color: #f8fafc;
+      --bs-body-color-rgb: 248, 250, 252;
+      --bs-secondary-color: #cbd5e1;
+      --bs-secondary-color-rgb: 203, 213, 225;
+      --bs-tertiary-color: #94a3b8;
+      --bs-heading-color: #ffffff;
+      --bs-emphasis-color: #ffffff;
+      --bs-link-color: {primary_color};
+      --bs-border-color: {card_border};
+    }}
+    body {{
+      color: #f8fafc;
+    }}
+    h1, h2, h3, h4, h5, h6 {{
+      color: #ffffff;
+    }}
+    p, li, label, small, td, th, dd, dt, blockquote,
+    .card, .card-body, .card-title, .card-text,
+    .list-group-item, .form-label, .form-check-label,
+    .nav-link, .navbar-brand, .accordion-button {{
+      color: #f1f5f9;
+    }}
+    .bg-white, .bg-white *, .bg-light, .bg-light * {{
+      color: #0f172a;
+    }}
+    .text-muted, .text-secondary, .text-body-secondary, .form-text {{
+      color: #cbd5e1 !important;
+    }}
+    .bg-white .text-muted, .bg-white .text-secondary,
+    .bg-light .text-muted, .bg-light .text-secondary {{
+      color: #475569 !important;
+    }}
+    .text-dark:not(.btn):not(.badge),
+    .text-black:not(.btn):not(.badge),
+    .text-black-50:not(.btn):not(.badge),
+    .text-body:not(.btn):not(.badge) {{
+      color: #f8fafc !important;
+    }}
+    .bg-white .text-dark, .bg-white .text-black,
+    .bg-light .text-dark, .bg-light .text-black,
+    .btn-light, .btn-warning, .btn-info {{
+      color: #0f172a !important;
+    }}
+    .form-control, .form-select, input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]), textarea {{
+      color: #f8fafc;
+    }}
+    .form-control::placeholder, input::placeholder, textarea::placeholder {{
+      color: rgba(226, 232, 240, 0.65);
+    }}
+    .bg-white .form-control, .bg-light .form-control {{
+      color: #0f172a;
+    }}
+    .btn-primary, .btn-accent, .btn-gradient {{
+      color: {btn_text} !important;
+    }}
+  </style>"""
+
+    if re.search(r"</head>", cleaned, flags=re.IGNORECASE):
+        return re.sub(r"</head>", guard_css + "\n</head>", cleaned, count=1, flags=re.IGNORECASE)
+    return guard_css + "\n" + cleaned
+
 def generate_form_redesign(t: dict) -> str:
     is_light = t.get("is_light", False)
     btn_text = t.get("btn_text_color", "#ffffff")
@@ -789,7 +929,7 @@ def get_mock_audit(tone: str = "constructive", html_code: Optional[str] = None, 
         overall_score=overall_score,
         scores=scores,
         critiques=critiques,
-        redesigned_html=redesigned_html,
+        redesigned_html=enforce_theme_contrast(redesigned_html, palette),
         is_mock=True,
         model_used="mock",
     )
@@ -856,6 +996,7 @@ Perform a thorough design audit:
    - Requested Color Theme: '{palette['name']}'.
    - Theme Background: {palette['bg']}, Card: {palette['card_bg']}, Accent Gradient: {palette['accent_gradient']}.
    - Primary Accent & Highlight Color: {palette['primary_color']}.
+   - HTML ROOT ATTRIBUTE: Always set `<html lang="en" data-bs-theme="{'light' if palette.get('is_light') else 'dark'}">`.
    - MAXIMUM READABILITY RULE: All text must pass WCAG AAA (contrast ratio >= 7:1 against its background).
    - {"LIGHT THEME TEXT RULE: This is a LIGHT theme. Headings MUST be dark (" + palette['text_color'] + " / #0f172a) and body text MUST be dark slate (#334155). NEVER use white text on light cards or light backgrounds." if palette.get("is_light") else "DARK THEME TEXT RULE: Headings must be crisp white (#ffffff), body text must be clean light (#f1f5f9 or #e2e8f0), and muted captions must be #cbd5e1. NEVER use text-dark, text-black, #000, #212529, or dark blue/purple text on dark backgrounds."}
    - Button text on primary gradient buttons must use {palette.get('btn_text_color', '#ffffff')} for crisp contrast.
@@ -883,6 +1024,7 @@ Strictly adhere to the output JSON schema.
             )
 
         result, model_name = _call_gemini_json(api_key, contents, system_instruction, UIAuditResponse)
+        result.redesigned_html = enforce_theme_contrast(result.redesigned_html, palette)
         result.is_mock = False
         result.model_used = model_name
         return result
@@ -962,10 +1104,12 @@ def _call_gemini_json(api_key: str, contents, system_instruction: str, schema_cl
 def _mock_restyle_html(current_html: str, palette: dict) -> RestyleResponse:
     lower_html = current_html.lower()
     if "nexusai" in lower_html or "saas landing" in lower_html or "enterprise cloud" in lower_html:
-        return RestyleResponse(redesigned_html=generate_landing_redesign(palette), is_mock=True, model_used="mock")
-    if "navbar" in lower_html:
-        return RestyleResponse(redesigned_html=generate_navbar_redesign(palette), is_mock=True, model_used="mock")
-    return RestyleResponse(redesigned_html=generate_form_redesign(palette), is_mock=True, model_used="mock")
+        html = generate_landing_redesign(palette)
+    elif "navbar" in lower_html:
+        html = generate_navbar_redesign(palette)
+    else:
+        html = generate_form_redesign(palette)
+    return RestyleResponse(redesigned_html=enforce_theme_contrast(html, palette), is_mock=True, model_used="mock")
 
 
 def restyle_html(current_html: str, theme: str = "midnight_slate") -> RestyleResponse:
@@ -989,12 +1133,14 @@ Theme palette requirements:
 - Primary Accent & Highlight Color: {palette['primary_color']}
 - Accent Button Gradient: {palette['accent_gradient']}
 - Button Shadow: {palette['btn_shadow']}
-- All text and badges MUST have high contrast (>= 7:1) against their background. If the theme is light (e.g. Clean Light Minimal or Pastel Lilac), ensure inputs, labels, and headings use dark readable text ({palette['text_color']}) instead of white text.
+- HTML Root Attribute: Always set `<html lang="en" data-bs-theme="{'light' if palette.get('is_light') else 'dark'}">`.
+- All text and badges MUST have high contrast (>= 7:1) against their background. {"This is a LIGHT theme: use dark readable text (" + palette['text_color'] + ") on light backgrounds and never white text on light cards." if palette.get("is_light") else "This is a DARK theme: use crisp white/light text (#ffffff / #f1f5f9 / #cbd5e1) on dark surfaces and NEVER use text-dark, text-black, or dark text on dark backgrounds."}
 
 Return a complete, self-contained HTML5 document matching the JSON schema.
 """
         contents = [f"Restyle this HTML document with the '{palette['name']}' theme:\n```html\n{current_html}\n```"]
         result, model_name = _call_gemini_json(api_key, contents, system_instruction, RestyleResponse, temperature=0.4)
+        result.redesigned_html = enforce_theme_contrast(result.redesigned_html, palette)
         result.is_mock = False
         result.model_used = model_name
         return result
@@ -1022,7 +1168,7 @@ def refine_html(current_html: str, instruction: str, theme: str = "midnight_slat
             updated = re.sub(r"</body>", banner + "</body>", current_html, count=1, flags=re.IGNORECASE)
         else:
             updated = current_html + banner
-        return RestyleResponse(redesigned_html=updated, is_mock=True, model_used="mock")
+        return RestyleResponse(redesigned_html=enforce_theme_contrast(updated, palette), is_mock=True, model_used="mock")
 
     if use_mock or not api_key or api_key == "your_api_key_here":
         time.sleep(0.3)
@@ -1047,6 +1193,7 @@ Return the updated complete, self-contained HTML5 document matching the JSON sch
             f"Refinement instruction: {instruction.strip()}\n\nCurrent HTML:\n```html\n{current_html}\n```"
         ]
         result, model_name = _call_gemini_json(api_key, contents, system_instruction, RestyleResponse, temperature=0.5)
+        result.redesigned_html = enforce_theme_contrast(result.redesigned_html, palette)
         result.is_mock = False
         result.model_used = model_name
         return result
