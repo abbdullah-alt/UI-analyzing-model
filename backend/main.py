@@ -4,7 +4,7 @@ from typing import Optional
 from fastapi import FastAPI, Form, File, UploadFile, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import RedirectResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from schemas import UIAuditResponse, RestyleResponse
 from ai_service import analyze_ui, restyle_html, refine_html
@@ -15,15 +15,15 @@ MAX_INSTRUCTION_CHARS = 2_000
 ALLOWED_TONES = {"constructive", "brutal"}
 
 _BACKEND_DIR = Path(__file__).resolve().parent
-_FRONTEND_DIR = _BACKEND_DIR.parent / "frontend"
+_FRONTEND_DIST_DIR = _BACKEND_DIR.parent / "frontend" / "dist"
 
 app = FastAPI(
-    title="AI UI/UX Roast & Live Redesign Studio API",
-    description="Backend API for automated UX audits, design roasting, and instant Bootstrap 5 redesigns",
-    version="1.1.0",
+    title="AI UI/UX Review Studio Pro API",
+    description="Backend API for automated UX audits, design roasting, and live redesigns",
+    version="2.0.0",
 )
 
-_default_origins = "http://127.0.0.1:5500,http://localhost:5500,http://127.0.0.1:8000,http://localhost:8000"
+_default_origins = "http://127.0.0.1:5173,http://localhost:5173,http://127.0.0.1:8000,http://localhost:8000"
 _raw_origins = os.getenv("ALLOWED_ORIGINS", _default_origins)
 _allowed_origins = [o.strip() for o in _raw_origins.split(",") if o.strip()]
 
@@ -35,24 +35,25 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-if _FRONTEND_DIR.is_dir():
-    app.mount("/frontend", StaticFiles(directory=str(_FRONTEND_DIR), html=True), name="frontend")
+if (_FRONTEND_DIST_DIR / "assets").is_dir():
+    app.mount("/assets", StaticFiles(directory=str(_FRONTEND_DIST_DIR / "assets")), name="assets")
 
 
 def _health_payload() -> dict:
     return {
         "status": "online",
-        "service": "AI UI/UX Roast Studio",
-        "version": "1.1.0",
+        "service": "AI UI/UX Review Studio Pro",
+        "version": "2.0.0",
         "endpoints": ["/api/analyze-ui", "/api/restyle", "/api/refine", "/api/health", "/docs"],
     }
 
 
 @app.get("/")
 def read_root(request: Request):
+    index_file = _FRONTEND_DIST_DIR / "index.html"
     accept = request.headers.get("accept", "")
-    if "text/html" in accept and _FRONTEND_DIR.is_dir():
-        return RedirectResponse(url="/frontend/index.html")
+    if "text/html" in accept and index_file.is_file():
+        return FileResponse(str(index_file))
     return _health_payload()
 
 
