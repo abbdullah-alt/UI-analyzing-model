@@ -735,9 +735,9 @@ def get_mock_audit(tone: str = "constructive", html_code: Optional[str] = None, 
                 line_number=4,
                 code_snippet="body { background-color: #ff00ea; ... }",
                 roast=(
-                    "Your clashing neon magenta background burns the retina. Are you trying to blind your users or just giving them a free eye exam?"
+                    "Brother ewww, what is that #ff00ea background? Who let you cook with MS Paint neon? Emotional damage to every eyeball on Earth."
                     if is_brutal else
-                    "Text contrast ratio is far below WCAG AA accessibility standards, making text difficult or painful to read."
+                    "Background #ff00ea fails WCAG AA/AAA text contrast requirements and causes severe visual strain."
                 ),
                 fix="Set a high-contrast theme background with at least 4.5:1 text contrast."
             ),
@@ -747,9 +747,9 @@ def get_mock_audit(tone: str = "constructive", html_code: Optional[str] = None, 
                 line_number=14,
                 code_snippet="<marquee>*** SIGN UP NOW FOR FREE PRIZES 2008 ***</marquee>",
                 roast=(
-                    "A moving <marquee> tag and unstyled fonts screaming for attention? This feels like a 2005 MySpace page. Visual hierarchy is completely absent."
+                    "Ain't no way you unironically shipped a <marquee> tag. Caught in 4K writing HTML like it's 2008—absolute cinema of pain."
                     if is_brutal else
-                    "Unstructured headings and obsolete animated tags obscure the primary call-to-action."
+                    "Deprecated <marquee> element and unstyled headings obscure the primary call-to-action and break visual hierarchy."
                 ),
                 fix="Remove deprecated inline tags; use Bootstrap typography classes like display-5 and text-secondary."
             ),
@@ -759,9 +759,9 @@ def get_mock_audit(tone: str = "constructive", html_code: Optional[str] = None, 
                 line_number=5,
                 code_snippet=".box { width: 380px; padding: 10px; }",
                 roast=(
-                    "Elements are suffocating each other inside tiny 10px padding. Give your inputs some breathing room before they file a claustrophobia complaint."
+                    "You packed everything inside 10px padding like a crowded subway. This is a pure spacing skill issue—let your inputs breathe."
                     if is_brutal else
-                    "Form inputs and container borders are too cramped, lacking adequate whitespace."
+                    "Container padding (10px) and input margins are insufficient, creating visual crowding between form controls."
                 ),
                 fix="Apply consistent Bootstrap spacing utilities like p-4, mb-3, and py-2 to give elements breathing room."
             ),
@@ -771,9 +771,9 @@ def get_mock_audit(tone: str = "constructive", html_code: Optional[str] = None, 
                 line_number=8,
                 code_snippet="input { width: 90px; margin: 2px; }",
                 roast=(
-                    "Hardcoded 90px inputs and fixed containers? On mobile devices, this layout completely shatters into an unclickable mess."
+                    "Hardcoding 90px inputs? Bro really said 'mobile users don't deserve rights.' Ratio'd by every phone screen since 2018."
                     if is_brutal else
-                    "Fixed pixel widths hinder fluidity on mobile viewports."
+                    "Fixed 90px input widths prevent responsive scaling and reduce touch-target usability on mobile viewports."
                 ),
                 fix="Use container or container-fluid with form-control w-100 and responsive row/col grid classes."
             )
@@ -790,9 +790,9 @@ def get_mock_audit(tone: str = "constructive", html_code: Optional[str] = None, 
                 line_number=4,
                 code_snippet="body { background-color: #ffffff; color: #d0d0d0; }",
                 roast=(
-                    "Light gray text (#d0d0d0) on pure white? Who designed this, an invisible man? Even high-end monitors struggle to display this text."
+                    "Light gray #d0d0d0 on pure white? Bro really hit 'invisible ink' and called it minimalism. Zero contrast, pure emotional damage."
                     if is_brutal else
-                    "Contrast ratio is 1.4:1, completely failing accessibility standards and rendering the page unreadable."
+                    "Foreground #d0d0d0 on #ffffff yields a 1.5:1 contrast ratio, failing WCAG AA (4.5:1) and rendering body text illegible."
                 ),
                 fix="Use high-contrast text shades like #0f172a or white text on dark background (#0b0f19)."
             ),
@@ -802,9 +802,9 @@ def get_mock_audit(tone: str = "constructive", html_code: Optional[str] = None, 
                 line_number=6,
                 code_snippet="h1 { color: #e0e0e0; font-weight: 200; }",
                 roast=(
-                    "A featherweight headline in near-white color? Your title has no presence or authority on the page."
+                    "Weight 200 in #e0e0e0? Your H1 is ghosting the user harder than a bad match. Nobody can see what you're selling."
                     if is_brutal else
-                    "Primary headline lacks visual prominence due to ultra-light font weight and washed-out color."
+                    "Primary headline lacks visual prominence due to thin 200 font weight and insufficient color contrast (#e0e0e0)."
                 ),
                 fix="Apply fw-bold and display-4 with vibrant primary contrast."
             ),
@@ -814,9 +814,9 @@ def get_mock_audit(tone: str = "constructive", html_code: Optional[str] = None, 
                 line_number=8,
                 code_snippet=".btn { padding: 10px 20px; }",
                 roast=(
-                    "A washed-out button that looks like an unclickable gray rectangle."
+                    "That button has NPC energy—blending straight into the wall like Homer Simpson backing into the bushes."
                     if is_brutal else
-                    "CTA button blends into background whitespace."
+                    "Primary CTA button lacks distinct surface contrast against the surrounding whitespace."
                 ),
                 fix="Use strong button styling with distinct background colors and hover feedback."
             )
@@ -833,9 +833,9 @@ def get_mock_audit(tone: str = "constructive", html_code: Optional[str] = None, 
                 line_number=5,
                 code_snippet=".nav { width: 1400px; white-space: nowrap; }",
                 roast=(
-                    "1400px fixed width navigation? Are you expecting all your users to view this on a 49-inch curved monitor? Mobile screens are completely destroyed."
+                    "A 1400px fixed navbar? Bro forgot phones exist and got ratio'd by a 390px viewport. Caught in 4K causing horizontal scroll."
                     if is_brutal else
-                    "Fixed width navigation causes extreme horizontal scrolling on standard and mobile viewports."
+                    "Fixed 1400px navigation width causes horizontal overflow on standard laptops and mobile viewports."
                 ),
                 fix="Replace fixed pixel widths with Bootstrap's navbar-expand-lg and container-fluid."
             ),
@@ -845,9 +845,9 @@ def get_mock_audit(tone: str = "constructive", html_code: Optional[str] = None, 
                 line_number=6,
                 code_snippet=".nav a { margin-right: 30px; font-size: 16px; }",
                 roast=(
-                    "Eight unprioritized horizontal links stretching endlessly across the horizon with no call-to-action."
+                    "Eight equal-weight links lined up like an NPC lobby with zero CTA priority. Who let you cook this header?"
                     if is_brutal else
-                    "Navbar items compete equally without clear hierarchy or mobile hamburger collapse."
+                    "Eight ungrouped navigation links compete equally without visual hierarchy or a collapsible mobile menu."
                 ),
                 fix="Collapse links into a hamburger drawer and emphasize the primary sign-in action."
             ),
@@ -857,9 +857,9 @@ def get_mock_audit(tone: str = "constructive", html_code: Optional[str] = None, 
                 line_number=8,
                 code_snippet=".col { float: left; width: 500px; margin-right: 40px; }",
                 roast=(
-                    "CSS floats in 2026? Floats were deprecated for layouts over a decade ago. It collapses the parent container."
+                    "Using CSS floats in 2026? Brother ewww. Modern Flexbox and Grid exist—stop living in the Stone Age."
                     if is_brutal else
-                    "Float-based grid columns cause layout breakage without clearfix."
+                    "Float-based 500px columns collapse parent containers and break responsive wrapping."
                 ),
                 fix="Migrate from floats to modern Flexbox / CSS Grid or Bootstrap row/col classes."
             )
@@ -879,7 +879,7 @@ def get_mock_audit(tone: str = "constructive", html_code: Optional[str] = None, 
                     line_number=f.get("line_number"),
                     code_snippet=f.get("code_snippet"),
                     roast=(
-                        f"{f['roast']} Seriously, clean this up before shipping."
+                        f"{f['roast']} Caught in 4K—fix this skill issue before anyone sees it in prod."
                         if is_brutal else f["roast"]
                     ),
                     fix=f["fix"],
@@ -902,9 +902,9 @@ def get_mock_audit(tone: str = "constructive", html_code: Optional[str] = None, 
                     line_number=1,
                     code_snippet=None,
                     roast=(
-                        "Your color balance and contrast ratios fail to guide user attention properly."
+                        "Brother ewww, this color contrast is an instant WCAG fail. Emotional damage to every user who opens this tab."
                         if is_brutal else
-                        "Color contrast and accessibility can be significantly improved."
+                        "Color contrast ratios fall below WCAG AA accessibility thresholds and require adjustment."
                     ),
                     fix="Adopt a modern curated palette with high contrast ratios."
                 ),
@@ -914,9 +914,9 @@ def get_mock_audit(tone: str = "constructive", html_code: Optional[str] = None, 
                     line_number=None,
                     code_snippet=None,
                     roast=(
-                        "The elements lack strong visual weighting and clear call-to-action focus."
+                        "Your layout has zero main-character energy—just flat NPC blocks competing for attention. Who let bro cook?"
                         if is_brutal else
-                        "Strengthen headline visual weight to establish clearer information hierarchy."
+                        "Strengthen headline visual weight and primary call-to-action contrast to establish clear hierarchy."
                     ),
                     fix="Use display typography and primary accent buttons."
                 )
@@ -954,9 +954,12 @@ def analyze_ui(
         palette = get_theme_palette(theme)
 
         tone_instruction = (
-            "Roast the UI harshly and with witty sarcasm like a brutally honest Principal Design Architect tearing down amateur work, but still provide concrete, professional fixes."
+            "Directly roast the person who built this UI with savage, funny 2018-to-present internet memes "
+            "(such as 'emotional damage', 'brother ewww', 'who let bro cook', 'caught in 4K', 'skill issue', "
+            "'ain't no way', 'ratio'd by WCAG', 'NPC layout', 'absolute cinema of pain'), while still giving accurate, concrete fixes in the 'fix' field."
             if tone.lower() == "brutal" else
-            "Critique the UI constructively, professionally, and educationally like a senior design mentor highlighting high-impact improvements."
+            "Provide a strictly professional, straight-upfront, no-joke Principal UX & WCAG Engineering critique. "
+            "Do NOT use humor, sarcasm, memes, or casual slang—state the exact technical flaw and measurable UX impact directly."
         )
 
         code_context = ""
