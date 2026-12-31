@@ -44,3 +44,22 @@ export const STUDIO_THEMES: StudioThemeConfig[] = [
     accentSwatch: '#d97706',
     shaderColors: ['#fdf6ec', '#fde68a', '#fed7aa', '#fecdd3'],
     orbColors: ['#d97706', '#e11d48', '#f59e0b'],
+  },
+];
+
+export const REDESIGN_THEMES: RedesignThemeOption[] = [
+  { id: 'midnight_slate', name: 'Midnight Slate', dot: '#38bdf8' },
+  { id: 'neon_cyberpunk', name: 'Cyberpunk', dot: '#f472b6' },
+  { id: 'emerald_terminal', name: 'Emerald', dot: '#34d399' },
+  { id: 'ocean_abyss', name: 'Ocean Abyss', dot: '#7dd3fc' },
+  { id: 'royal_amethyst', name: 'Royal Amethyst', dot: '#c084fc' },
+  { id: 'sunset_crimson', name: 'Sunset Crimson', dot: '#fb7185' },
+  { id: 'golden_luxury', name: 'Golden Luxury', dot: '#fde047' },
+  { id: 'rose_gold', name: 'Rose Gold', dot: '#fda4af' },
+  { id: 'clean_light_minimal', name: 'Light Minimal', dot: '#1d4ed8' },
+  { id: 'matrix_monochrome', name: 'Monochrome', dot: '#ffffff' },
+  { id: 'nordic_frost', name: 'Nordic Frost', dot: '#22d3ee' },
+  { id: 'solar_flare', name: 'Solar Flare', dot: '#fb923c' },
+  { id: 'synthwave_violet', name: 'Synthwave', dot: '#e879f9' },
+  { id: 'tokyo_night', name: 'Tokyo Night', dot: '#2dd4bf' },
+  { id: 'bio_lime', name: 'Bio Lime', dot: '#a3e635' },
