@@ -121,3 +121,63 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
     >
       {children}
     </button>
+  );
+};
+
+/* =========================================================================
+   transition.dev + originKIT: Shared-Element Spring Segmented Control
+   ========================================================================= */
+export interface SegmentedOption<T extends string> {
+  value: T;
+  label: string;
+  icon?: React.ReactNode;
+}
+
+interface SegmentedControlProps<T extends string> {
+  options: SegmentedOption<T>[];
+  value: T;
+  onChange: (value: T) => void;
+  layoutId: string;
+  size?: 'xs' | 'sm';
+}
+
+export function SegmentedControl<T extends string>({
+  options,
+  value,
+  onChange,
+  layoutId,
+  size = 'sm',
+}: SegmentedControlProps<T>) {
+  return (
+    <div
+      className="inline-flex items-center rounded-lg border p-0.5"
+      style={{
+        borderColor: 'var(--border-hairline)',
+        background: 'var(--bg-subtle)',
+      }}
+      role="tablist"
+    >
+      {options.map((opt) => {
+        const isActive = opt.value === value;
+        return (
+          <button
+            key={opt.value}
+            type="button"
+            role="tab"
+            aria-selected={isActive}
+            onClick={() => onChange(opt.value)}
+            className={`relative z-10 inline-flex items-center gap-1.5 rounded-md transition-colors cursor-pointer ${
+              size === 'xs' ? 'px-2.5 py-1 text-[11px]' : 'px-3 py-1.5 text-xs'
+            } font-medium`}
+            style={{
+              color: isActive ? 'var(--accent-ink)' : 'var(--text-secondary)',
+            }}
+          >
+            {isActive && (
+              <motion.span
+                layoutId={layoutId}
+                transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                className="absolute inset-0 -z-10 rounded-md"
+                style={{
+                  background: 'var(--accent-primary)',
+                }}
