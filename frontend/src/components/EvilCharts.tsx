@@ -141,3 +141,141 @@ export const EvilUXRadarChart: React.FC<EvilChartsProps> = ({ scores, theme }) =
     </div>
   );
 };
+
+export const EvilScoreBarChart: React.FC<EvilChartsProps> = ({ scores, theme }) => {
+  const s = scores ?? DEFAULT_SCORES;
+  const data = [
+    { name: 'Contrast', value: s.contrast, color: theme.orbColors[0] },
+    { name: 'Hierarchy', value: s.hierarchy, color: theme.orbColors[1] },
+    { name: 'Spacing', value: s.spacing, color: '#f59e0b' },
+    { name: 'Responsive', value: s.responsiveness, color: '#10b981' },
+  ];
+
+  return (
+    <div className="h-36 w-full">
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart data={data} margin={{ top: 8, right: 8, left: -24, bottom: 0 }}>
+          <defs>
+            <filter id="evilBarGlow" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="3" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+          <XAxis
+            dataKey="name"
+            tick={{ fill: 'var(--text-muted)', fontSize: 10 }}
+            axisLine={false}
+            tickLine={false}
+          />
+          <YAxis
+            domain={[0, 100]}
+            tick={{ fill: 'var(--text-muted)', fontSize: 10 }}
+            axisLine={false}
+            tickLine={false}
+          />
+          <Tooltip
+            cursor={{ fill: 'var(--bg-subtle)' }}
+            contentStyle={{
+              backgroundColor: 'var(--bg-elevated)',
+              borderColor: 'var(--border-strong)',
+              borderRadius: '10px',
+              fontSize: '12px',
+              color: 'var(--text-primary)',
+              boxShadow: '0 12px 28px -10px rgba(0,0,0,0.7)',
+            }}
+            itemStyle={{ color: 'var(--text-primary)', fontWeight: 500 }}
+            labelStyle={{ color: 'var(--text-primary)', fontWeight: 600 }}
+          />
+          <Bar dataKey="value" radius={[6, 6, 2, 2]} maxBarSize={32} filter="url(#evilBarGlow)">
+            {data.map((entry) => (
+              <Cell key={entry.name} fill={entry.color} />
+            ))}
+          </Bar>
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  );
+};
+
+const DEFAULT_TREND_DATA = [
+  { metric: 'Contrast', before: 28, after: 96 },
+  { metric: 'Hierarchy', before: 41, after: 94 },
+  { metric: 'Spacing', before: 35, after: 95 },
+  { metric: 'Responsive', before: 22, after: 98 },
+];
+
+export const EvilScoreTrendChart: React.FC<{
+  data?: Array<{ metric: string; before: number; after: number }>;
+}> = ({ data = DEFAULT_TREND_DATA }) => (
+  <div className="h-44 w-full">
+    <ResponsiveContainer width="100%" height="100%">
+      <AreaChart data={data} margin={{ top: 10, right: 12, left: -24, bottom: 0 }}>
+        <defs>
+          <filter id="evilAreaGlow" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="3.5" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+          <linearGradient id="evilBeforeGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#fb7185" stopOpacity={0.42} />
+            <stop offset="100%" stopColor="#fb7185" stopOpacity={0.02} />
+          </linearGradient>
+          <linearGradient id="evilAfterGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#a3e635" stopOpacity={0.48} />
+            <stop offset="100%" stopColor="#22d3ee" stopOpacity={0.04} />
+          </linearGradient>
+        </defs>
+        <CartesianGrid stroke="var(--border-hairline)" strokeDasharray="3 3" vertical={false} />
+        <XAxis
+          dataKey="metric"
+          tick={{ fill: 'var(--text-secondary)', fontSize: 10 }}
+          axisLine={false}
+          tickLine={false}
+        />
+        <YAxis
+          domain={[0, 100]}
+          tick={{ fill: 'var(--text-muted)', fontSize: 10 }}
+          axisLine={false}
+          tickLine={false}
+        />
+        <Tooltip
+          contentStyle={{
+            backgroundColor: 'var(--bg-elevated)',
+            borderColor: 'var(--border-strong)',
+            borderRadius: '10px',
+            fontSize: '12px',
+            color: 'var(--text-primary)',
+            boxShadow: '0 12px 28px -10px rgba(0,0,0,0.7)',
+          }}
+          itemStyle={{ color: 'var(--text-primary)', fontWeight: 500 }}
+          labelStyle={{ color: 'var(--text-primary)', fontWeight: 600 }}
+        />
+        <Area
+          type="monotone"
+          dataKey="before"
+          name="Before (Original)"
+          stroke="#fb7185"
+          strokeWidth={2}
+          strokeDasharray="4 4"
+          fill="url(#evilBeforeGrad)"
+        />
+        <Area
+          type="monotone"
+          dataKey="after"
+          name="After (Redesign)"
+          stroke="#a3e635"
+          strokeWidth={2.5}
+          fill="url(#evilAfterGrad)"
+          filter="url(#evilAreaGlow)"
+          dot={{ r: 3, fill: '#a3e635', strokeWidth: 0 }}
+          activeDot={{ r: 5, fill: '#fff', stroke: '#a3e635', strokeWidth: 2 }}
+        />
+      </AreaChart>
+    </ResponsiveContainer>
+  </div>
+);
