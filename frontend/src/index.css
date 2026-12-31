@@ -87,6 +87,62 @@
   --accent-glow: rgba(251, 113, 133, 0.22);
 }
 
+/* 3. HYPER MINT — Hard-Edged Neo-Brutalist Monospace Terminal (0px + Solid Offset Shadows + Scanlines) */
+[data-studio-theme="mint"] {
+  --font-display: 'JetBrains Mono', ui-monospace, monospace;
+  --font-sans: 'JetBrains Mono', ui-monospace, monospace;
+  --radius-panel: 0px;
+  --radius-btn: 0px;
+  --panel-border-width: 2px;
+  --panel-shadow: 6px 6px 0px rgba(52, 211, 153, 0.55);
+  --panel-blur: 0px;
+  --surface-pattern: repeating-linear-gradient(
+    0deg,
+    rgba(52, 211, 153, 0.055) 0px,
+    rgba(52, 211, 153, 0.055) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  --surface-pattern-size: 100% 4px;
+  --bg-base: #020a07;
+  --bg-surface: #04130d;
+  --bg-elevated: #072117;
+  --bg-subtle: rgba(52, 211, 153, 0.09);
+  --border-hairline: #10b981;
+  --border-strong: #6ee7b7;
+  --text-primary: #ecfdf5;
+  --text-secondary: #6ee7b7;
+  --text-muted: #3f9c7f;
+  --accent-primary: #34d399;
+  --accent-ink: #020a07;
+  --accent-secondary: #facc15;
+  --accent-glow: rgba(52, 211, 153, 0.30);
+}
+
+/* 4. SOLAR DRIFT — Warm Light Organic Editorial Studio (Light Mode + Pill Corners + Soft Elevation) */
+[data-studio-theme="solar"] {
+  --font-display: 'Syne', system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --radius-panel: 26px;
+  --radius-btn: 999px;
+  --panel-border-width: 1px;
+  --panel-shadow: 0 14px 36px rgba(120, 53, 15, 0.12), 0 2px 8px rgba(120, 53, 15, 0.06);
+  --panel-blur: 14px;
+  --surface-pattern: radial-gradient(circle at 20px 20px, rgba(217, 119, 6, 0.10) 2px, transparent 2px);
+  --surface-pattern-size: 40px 40px;
+  --bg-base: #fdf6ec;
+  --bg-surface: rgba(255, 252, 246, 0.94);
+  --bg-elevated: #fff7e6;
+  --bg-subtle: rgba(217, 119, 6, 0.08);
+  --border-hairline: rgba(146, 64, 14, 0.18);
+  --border-strong: rgba(217, 119, 6, 0.45);
+  --text-primary: #1c1410;
+  --text-secondary: #5c3d2e;
+  --text-muted: #8c6248;
+  --accent-primary: #d97706;
+  --accent-ink: #fffbeb;
+  --accent-secondary: #e11d48;
+  --accent-glow: rgba(217, 119, 6, 0.20);
 }
 
 * {
