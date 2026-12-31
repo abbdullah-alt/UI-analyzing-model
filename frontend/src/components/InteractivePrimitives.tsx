@@ -50,3 +50,74 @@ export const SpotlightCard: React.FC<SpotlightCardProps> = ({
       <div className="relative z-10 flex h-full w-full flex-col">{children}</div>
     </div>
   );
+};
+
+/* =========================================================================
+   hover.dev: Magnetic CTA Button with Emil Kowalski press scale
+   ========================================================================= */
+interface MagneticButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: 'primary' | 'secondary' | 'ghost';
+  size?: 'sm' | 'md' | 'lg';
+}
+
+export const MagneticButton: React.FC<MagneticButtonProps> = ({
+  children,
+  className = '',
+  variant = 'primary',
+  size = 'md',
+  disabled,
+  ...rest
+}) => {
+  const ref = useRef<HTMLButtonElement>(null);
+  const [offset, setOffset] = useState({ x: 0, y: 0 });
+
+  const onMove = (e: React.MouseEvent<HTMLButtonElement>) => {
+    if (disabled) return;
+    const rect = ref.current?.getBoundingClientRect();
+    if (!rect) return;
+    const x = (e.clientX - (rect.left + rect.width / 2)) * 0.14;
+    const y = (e.clientY - (rect.top + rect.height / 2)) * 0.14;
+    setOffset({ x, y });
+  };
+
+  const sizeClass =
+    size === 'lg'
+      ? 'px-6 py-3 text-sm font-semibold rounded-lg'
+      : size === 'sm'
+      ? 'px-3 py-1.5 text-xs font-medium rounded-lg'
+      : 'px-4 py-2 text-xs font-semibold rounded-lg';
+
+  const variantStyle: React.CSSProperties =
+    variant === 'primary'
+      ? {
+          background: 'var(--accent-primary)',
+          color: 'var(--accent-ink)',
+          boxShadow: '0 8px 24px -10px var(--accent-glow)',
+        }
+      : variant === 'secondary'
+      ? {
+          background: 'var(--bg-elevated)',
+          color: 'var(--text-primary)',
+          border: '1px solid var(--border-strong)',
+        }
+      : {
+          background: 'transparent',
+          color: 'var(--text-secondary)',
+          border: '1px solid var(--border-hairline)',
+        };
+
+  return (
+    <button
+      ref={ref}
+      onMouseMove={onMove}
+      onMouseLeave={() => setOffset({ x: 0, y: 0 })}
+      disabled={disabled}
+      style={{
+        ...variantStyle,
+        transform: `translate3d(${offset.x}px, ${offset.y}px, 0)`,
+      }}
+      className={`tactile-press inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${sizeClass} ${className}`}
+      {...rest}
+    >
+      {children}
+    </button>
