@@ -282,3 +282,241 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({ currentTheme, onSe
                             {t.meta}
                           </div>
                         </div>
+                      </div>
+                      {active && <Check className="h-3.5 w-3.5 text-indigo-400" />}
+                    </button>
+                  );
+                })}
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};
+
+/* =========================================================================
+   originKIT: Code Inspection Modal with Copy & Download
+   ========================================================================= */
+interface CodeModalProps {
+  open: boolean;
+  code: string;
+  onClose: () => void;
+  onDownload: () => void;
+  onCopied: () => void;
+}
+
+export const CodeModal: React.FC<CodeModalProps> = ({
+  open,
+  code,
+  onClose,
+  onDownload,
+  onCopied,
+}) => {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = async () => {
+    await navigator.clipboard.writeText(code);
+    setCopied(true);
+    onCopied();
+    setTimeout(() => setCopied(false), 1800);
+  };
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={onClose}
+            className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+          />
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: 8 }}
+            transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+            className="relative z-10 flex max-h-[85vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border shadow-2xl"
+            style={{
+              borderColor: 'var(--border-strong)',
+              background: 'var(--bg-elevated)',
+            }}
+          >
+            <div
+              className="flex items-center justify-between border-b px-5 py-3.5"
+              style={{ borderColor: 'var(--border-hairline)' }}
+            >
+              <div>
+                <h3 className="font-display text-sm font-semibold">Redesigned HTML5 Source</h3>
+                <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                  Self-contained responsive markup ready to ship
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <MagneticButton variant="secondary" size="sm" onClick={onDownload}>
+                  <Download className="h-3.5 w-3.5" /> Download
+                </MagneticButton>
+                <MagneticButton variant="primary" size="sm" onClick={handleCopy}>
+                  {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copied ? 'Copied' : 'Copy HTML'}
+                </MagneticButton>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="ml-1 rounded-full p-1.5 transition-colors hover:bg-white/10 cursor-pointer"
+                  aria-label="Close code modal"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+            <pre className="m-0 flex-1 overflow-auto bg-[#070a12] p-5 font-mono text-xs leading-relaxed text-slate-200">
+              <code>{code}</code>
+            </pre>
+          </motion.div>
+        </div>
+      )}
+    </AnimatePresence>
+  );
+};
+
+/* =========================================================================
+   originKIT + transition.dev: Spring Audit History Drawer
+   ========================================================================= */
+interface HistoryDrawerProps {
+  open: boolean;
+  entries: AuditHistoryEntry[];
+  onClose: () => void;
+  onRestore: (entry: AuditHistoryEntry) => void;
+  onClear: () => void;
+}
+
+export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
+  open,
+  entries,
+  onClose,
+  onRestore,
+  onClear,
+}) => {
+  return (
+    <AnimatePresence>
+      {open && (
+        <div className="fixed inset-0 z-50 flex justify-end">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={onClose}
+            className="absolute inset-0 bg-black/60 backdrop-blur-xs"
+          />
+          <motion.aside
+            initial={{ x: '100%' }}
+            animate={{ x: 0 }}
+            exit={{ x: '100%' }}
+            transition={{ duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
+            className="relative z-10 flex h-full w-full max-w-md flex-col border-l shadow-2xl"
+            style={{
+              borderColor: 'var(--border-strong)',
+              background: 'var(--bg-elevated)',
+            }}
+          >
+            <div
+              className="flex items-center justify-between border-b px-5 py-4"
+              style={{ borderColor: 'var(--border-hairline)' }}
+            >
+              <div className="flex items-center gap-2">
+                <Clock className="h-4 w-4 text-indigo-400" />
+                <h3 className="font-display text-sm font-semibold">Recent Audit History</h3>
+              </div>
+              <div className="flex items-center gap-2">
+                {entries.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={onClear}
+                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-rose-400 hover:bg-rose-500/10 cursor-pointer"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" /> Clear
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="rounded-full p-1.5 hover:bg-white/10 cursor-pointer"
+                  aria-label="Close history"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            <div className="flex-1 space-y-2.5 overflow-y-auto p-4">
+              {entries.length === 0 ? (
+                <div className="py-16 text-center text-xs" style={{ color: 'var(--text-muted)' }}>
+                  No audits saved yet. Run an analysis to populate your history.
+                </div>
+              ) : (
+                entries.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      onRestore(item);
+                      onClose();
+                    }}
+                    className="tactile-press w-full rounded-xl border p-3.5 text-left transition-colors hover:border-indigo-400/50 cursor-pointer"
+                    style={{
+                      borderColor: 'var(--border-hairline)',
+                      background: 'var(--bg-subtle)',
+                    }}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="truncate text-xs font-semibold">{item.label}</span>
+                      <span className="rounded-full bg-indigo-500/20 px-2 py-0.5 font-mono text-[11px] font-semibold text-indigo-300">
+                        {item.result.overall_score}/100
+                      </span>
+                    </div>
+                    <div
+                      className="mt-1.5 flex items-center justify-between text-[11px]"
+                      style={{ color: 'var(--text-muted)' }}
+                    >
+                      <span>{item.tone === 'brutal' ? 'Brutal Roast' : 'Constructive'}</span>
+                      <span>{item.timestamp}</span>
+                    </div>
+                  </button>
+                ))
+              )}
+            </div>
+          </motion.aside>
+        </div>
+      )}
+    </AnimatePresence>
+  );
+};
+
+/* =========================================================================
+   originKIT: Floating Toast Notification
+   ========================================================================= */
+export const ToastBanner: React.FC<{ message: string | null }> = ({ message }) => (
+  <AnimatePresence>
+    {message && (
+      <motion.div
+        initial={{ opacity: 0, y: 18, scale: 0.96 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 12, scale: 0.96 }}
+        transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+        className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full border px-4 py-2.5 text-xs font-medium shadow-2xl backdrop-blur-xl"
+        style={{
+          borderColor: 'var(--border-strong)',
+          background: 'var(--bg-elevated)',
+          color: 'var(--text-primary)',
+        }}
+      >
+        <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
+        {message}
+      </motion.div>
+    )}
+  </AnimatePresence>
+);
