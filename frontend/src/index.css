@@ -1,0 +1,146 @@
+@import "tailwindcss";
+
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --font-display: 'Syne', system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Shape, Border, Shadow & Texture Tokens (overridden drastically per theme!) */
+  --radius-panel: 16px;
+  --radius-btn: 10px;
+  --panel-border-width: 1px;
+  --panel-shadow: 0 18px 48px rgba(0, 0, 0, 0.42), 0 0 28px rgba(244, 114, 182, 0.12);
+  --panel-blur: 18px;
+  --surface-pattern: linear-gradient(to right, rgba(34, 211, 238, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(244, 114, 182, 0.045) 1px, transparent 1px);
+  --surface-pattern-size: 44px 44px;
+
+  /* Default: Tokyo Cyber (Dark Neon Futuristic Glass) */
+  --bg-base: #070914;
+  --bg-surface: rgba(13, 15, 34, 0.90);
+  --bg-elevated: #141738;
+  --bg-subtle: rgba(244, 114, 182, 0.06);
+  --border-hairline: rgba(244, 114, 182, 0.22);
+  --border-strong: rgba(34, 211, 238, 0.42);
+  --text-primary: #fdf4ff;
+  --text-secondary: #c4b5fd;
+  --text-muted: #8a80b8;
+  --accent-primary: #f472b6;
+  --accent-ink: #070914;
+  --accent-secondary: #22d3ee;
+  --accent-glow: rgba(244, 114, 182, 0.24);
+}
+
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg-base);
+  background-image: var(--surface-pattern);
+  background-size: var(--surface-pattern-size);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+  transition: background-color 420ms var(--ease-out), color 320ms ease;
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+}
+
+/* Dramatic global shape/style overrides per theme so every theme feels like a NEW website */
+[data-studio-theme="mint"] h1,
+[data-studio-theme="mint"] h2,
+[data-studio-theme="mint"] h3 {
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+}
+[data-studio-theme="kyoto"] h1,
+[data-studio-theme="kyoto"] h2 {
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+[data-studio-theme="solar"] .studio-panel,
+[data-studio-theme="solar"] aside,
+[data-studio-theme="solar"] header {
+  color: var(--text-primary);
+}
+[data-studio-theme="solar"] textarea,
+[data-studio-theme="solar"] input {
+  background: #ffffff !important;
+  color: #1c1410 !important;
+  border-color: rgba(146, 64, 14, 0.25) !important;
+}
+[data-studio-theme="solar"] .text-white,
+[data-studio-theme="solar"] .text-slate-100,
+[data-studio-theme="solar"] .text-slate-200 {
+  color: #1c1410 !important;
+}
+[data-studio-theme="solar"] .text-rose-300 {
+  color: #be123c !important;
+}
+
+.studio-panel {
+  background: var(--bg-surface);
+  border: var(--panel-border-width) solid var(--border-hairline);
+  border-radius: var(--radius-panel) !important;
+  box-shadow: var(--panel-shadow);
+  backdrop-filter: blur(var(--panel-blur));
+  -webkit-backdrop-filter: blur(var(--panel-blur));
+  transition:
+    background-color 360ms var(--ease-out),
+    border-color 280ms ease,
+    border-radius 360ms var(--ease-out),
+    box-shadow 360ms var(--ease-out);
+}
+
+button {
+  border-radius: var(--radius-btn);
+}
+
+textarea {
+  resize: none;
+}
+
+[data-studio-theme="mint"] .tactile-press:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 4px 4px 0px var(--accent-primary);
+}
+
+.font-serif-editorial {
+  font-family: var(--font-serif);
+}
+
+code, pre, .font-mono {
+  font-family: var(--font-mono);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.02);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-secondary);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+.studio-panel-legacy-noop { display: none; }
