@@ -78,5 +78,7 @@ export interface StudioThemeConfig {
 export interface RedesignThemeOption {
   id: string;
   name: string;
+  bg: string;
   dot: string;
+  polarity: 'Dark' | 'Light';
 }

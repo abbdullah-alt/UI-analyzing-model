@@ -48,22 +48,22 @@ export const STUDIO_THEMES: StudioThemeConfig[] = [
 ];
 
 export const REDESIGN_THEMES: RedesignThemeOption[] = [
-  { id: 'midnight_slate', name: 'Midnight Slate', dot: '#38bdf8' },
-  { id: 'neon_cyberpunk', name: 'Cyberpunk', dot: '#f472b6' },
-  { id: 'emerald_terminal', name: 'Emerald', dot: '#34d399' },
-  { id: 'ocean_abyss', name: 'Ocean Abyss', dot: '#7dd3fc' },
-  { id: 'royal_amethyst', name: 'Royal Amethyst', dot: '#c084fc' },
-  { id: 'sunset_crimson', name: 'Sunset Crimson', dot: '#fb7185' },
-  { id: 'golden_luxury', name: 'Golden Luxury', dot: '#fde047' },
-  { id: 'rose_gold', name: 'Rose Gold', dot: '#fda4af' },
-  { id: 'clean_light_minimal', name: 'Light Minimal', dot: '#1d4ed8' },
-  { id: 'matrix_monochrome', name: 'Monochrome', dot: '#ffffff' },
-  { id: 'nordic_frost', name: 'Nordic Frost', dot: '#22d3ee' },
-  { id: 'solar_flare', name: 'Solar Flare', dot: '#fb923c' },
-  { id: 'synthwave_violet', name: 'Synthwave', dot: '#e879f9' },
-  { id: 'tokyo_night', name: 'Tokyo Night', dot: '#2dd4bf' },
-  { id: 'bio_lime', name: 'Bio Lime', dot: '#a3e635' },
-  { id: 'pastel_lilac', name: 'Pastel Lilac', dot: '#8b5cf6' },
+  { id: 'midnight_slate', name: 'Midnight Slate', bg: '#0f172a', dot: '#38bdf8', polarity: 'Dark' },
+  { id: 'neon_cyberpunk', name: 'Cyberpunk', bg: '#150d2a', dot: '#f472b6', polarity: 'Dark' },
+  { id: 'emerald_terminal', name: 'Emerald', bg: '#041a13', dot: '#34d399', polarity: 'Dark' },
+  { id: 'ocean_abyss', name: 'Ocean Abyss', bg: '#021324', dot: '#7dd3fc', polarity: 'Dark' },
+  { id: 'royal_amethyst', name: 'Royal Amethyst', bg: '#2e0854', dot: '#c084fc', polarity: 'Dark' },
+  { id: 'sunset_crimson', name: 'Sunset Crimson', bg: '#3d0909', dot: '#fb7185', polarity: 'Dark' },
+  { id: 'golden_luxury', name: 'Golden Luxury', bg: '#2d2307', dot: '#fde047', polarity: 'Dark' },
+  { id: 'rose_gold', name: 'Rose Gold', bg: '#3d1425', dot: '#fda4af', polarity: 'Dark' },
+  { id: 'clean_light_minimal', name: 'Light Minimal', bg: '#f8fafc', dot: '#1d4ed8', polarity: 'Light' },
+  { id: 'matrix_monochrome', name: 'Monochrome', bg: '#09090b', dot: '#f1f5f9', polarity: 'Dark' },
+  { id: 'nordic_frost', name: 'Nordic Frost', bg: '#0b1526', dot: '#22d3ee', polarity: 'Dark' },
+  { id: 'solar_flare', name: 'Solar Flare', bg: '#3d1604', dot: '#fb923c', polarity: 'Dark' },
+  { id: 'synthwave_violet', name: 'Synthwave', bg: '#2f0f4e', dot: '#e879f9', polarity: 'Dark' },
+  { id: 'tokyo_night', name: 'Tokyo Night', bg: '#1a1b2e', dot: '#2dd4bf', polarity: 'Dark' },
+  { id: 'bio_lime', name: 'Bio Lime', bg: '#071505', dot: '#a3e635', polarity: 'Dark' },
+  { id: 'pastel_lilac', name: 'Pastel Lilac', bg: '#faf5ff', dot: '#7c3aed', polarity: 'Light' },
 ];
 
 export interface UIPreset {

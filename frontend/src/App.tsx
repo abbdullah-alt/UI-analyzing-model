@@ -803,7 +803,7 @@ export default function App() {
                                 key={rt.id}
                                 type="button"
                                 onClick={() => handleRestyle(rt.id)}
-                                title={rt.name}
+                                title={`${rt.name} (${rt.polarity} · bg ${rt.bg}, accent ${rt.dot})`}
                                 className="tactile-press flex h-6 w-6 items-center justify-center rounded-md border cursor-pointer"
                                 style={{
                                   borderColor: rt.id === redesignTheme ? 'var(--accent-primary)' : 'var(--border-hairline)',
@@ -812,7 +812,7 @@ export default function App() {
                               >
                                 <span
                                   className="h-3.5 w-3.5 rounded-full border border-white/25"
-                                  style={{ backgroundColor: rt.dot }}
+                                  style={{ background: `linear-gradient(135deg, ${rt.bg} 48%, ${rt.dot} 48%)` }}
                                 />
                               </button>
                             ))}
@@ -1106,7 +1106,7 @@ export default function App() {
                               >
                                 <span
                                   className="h-2.5 w-2.5 rounded-full border border-white/25"
-                                  style={{ backgroundColor: rt.dot }}
+                                  style={{ background: `linear-gradient(135deg, ${rt.bg} 48%, ${rt.dot} 48%)` }}
                                 />
                                 {rt.name}
                               </button>
