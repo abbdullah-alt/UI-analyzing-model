@@ -640,7 +640,11 @@ export default function App() {
                   ) : (
                     <div className="flex items-center gap-1.5">
                       {currentUser.role === 'premium' ? (
-                        <span className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-[10px] font-bold"
+                        <button
+                          type="button"
+                          onClick={() => { setAuthModalMode('upgrade'); setAuthModalOpen(true); }}
+                          title="Click to enter a Premium Key and refresh to 50/50 uses"
+                          className="tactile-press inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-[10px] font-bold cursor-pointer hover:brightness-110"
                           style={{ borderColor: 'rgba(251, 191, 36, 0.5)', background: 'rgba(251, 191, 36, 0.14)', color: '#fbbf24' }}
                         >
                           <Crown className="h-3 w-3" />
