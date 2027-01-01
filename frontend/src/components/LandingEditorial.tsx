@@ -1,6 +1,6 @@
-﻿import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowDown, ArrowUpRight, CheckCircle2, Code2, ImagePlus, Layers, Sparkles, Zap } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, CheckCircle2, Code2, ImagePlus, Layers, Pause, Play, Sparkles, Zap } from 'lucide-react';
 import { StudioThemeConfig, StudioThemeId } from '../types';
 import { UI_PRESETS } from '../data/presets';
 import { ExplodedUIStack } from './ExplodedUIStack';
@@ -54,6 +54,7 @@ export const LandingEditorial: React.FC<LandingEditorialProps> = ({
   const trackRef = useRef<HTMLDivElement>(null);
   const [scrollP, setScrollP] = useState(0);
   const [pointer, setPointer] = useState({ x: 0, y: 0 });
+  const [isAutoPlaying, setIsAutoPlaying] = useState(false);
   const [activeDiffIdx, setActiveDiffIdx] = useState(0);
   const [introPhase, setIntroPhase] = useState<'particles' | 'logo-formed' | 'ui-ready'>('particles');
 
@@ -93,6 +94,58 @@ export const LandingEditorial: React.FC<LandingEditorialProps> = ({
     };
   }, []);
 
+  // 1-Click Play Reel auto-scroll tour across all chapters, stopping cleanly at #how-it-works
+  useEffect(() => {
+    if (!isAutoPlaying) return;
+    let rafId = 0;
+    let lastTime = performance.now();
+
+    const getStopY = () => {
+      const howEl = document.getElementById('how-it-works');
+      const currentPageMax = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      return howEl ? Math.min(currentPageMax, Math.max(1, howEl.offsetTop - 56)) : currentPageMax;
+    };
+
+    const initialStopY = getStopY();
+    if (window.scrollY >= initialStopY - 4) {
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    }
+
+    const stopAuto = () => setIsAutoPlaying(false);
+    window.addEventListener('wheel', stopAuto, { passive: true });
+    window.addEventListener('touchstart', stopAuto, { passive: true });
+    window.addEventListener('keydown', stopAuto);
+
+    const step = (now: number) => {
+      const dt = (now - lastTime) * 0.001;
+      lastTime = now;
+
+      const el = trackRef.current;
+      const stopY = getStopY();
+      const trackDist = el ? Math.max(1, el.offsetHeight - window.innerHeight) : stopY;
+      // Smoothly pace across the 760vh track (~22s) and stop right at #how-it-works
+      const deltaPx = (trackDist / 22) * dt;
+      const nextY = window.scrollY + deltaPx;
+
+      if (nextY >= stopY) {
+        window.scrollTo({ top: stopY, behavior: 'instant' as ScrollBehavior });
+        setIsAutoPlaying(false);
+        return;
+      }
+
+      window.scrollTo({ top: nextY, behavior: 'instant' as ScrollBehavior });
+      rafId = window.requestAnimationFrame(step);
+    };
+
+    rafId = window.requestAnimationFrame(step);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener('wheel', stopAuto);
+      window.removeEventListener('touchstart', stopAuto);
+      window.removeEventListener('keydown', stopAuto);
+    };
+  }, [isAutoPlaying]);
+
   // Sequential highlight pulse for Stage 3 CSS diff cards
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -102,6 +155,7 @@ export const LandingEditorial: React.FC<LandingEditorialProps> = ({
   }, []);
 
   const jumpToFraction = (fraction: number) => {
+    setIsAutoPlaying(false);
     const el = trackRef.current;
     if (!el) return;
     const maxDist = Math.max(1, el.offsetHeight - window.innerHeight);
@@ -109,6 +163,7 @@ export const LandingEditorial: React.FC<LandingEditorialProps> = ({
   };
 
   const jumpToHowItWorks = () => {
+    setIsAutoPlaying(false);
     document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' });
   };
 
@@ -212,6 +267,26 @@ export const LandingEditorial: React.FC<LandingEditorialProps> = ({
             </button>
           </nav>
 
+          <button
+            type="button"
+            onClick={() => setIsAutoPlaying((p) => !p)}
+            className="tactile-press ml-2 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[10px] font-semibold uppercase cursor-pointer"
+            style={{
+              borderColor: isAutoPlaying ? 'var(--accent-primary)' : 'var(--border-strong)',
+              background: isAutoPlaying ? 'var(--accent-glow)' : 'var(--bg-subtle)',
+              color: isAutoPlaying ? 'var(--accent-primary)' : 'var(--text-primary)',
+            }}
+          >
+            {isAutoPlaying ? (
+              <>
+                <Pause className="h-3 w-3" /> Pause Reel
+              </>
+            ) : (
+              <>
+                <Play className="h-3 w-3" /> Play Reel
+              </>
+            )}
+          </button>
         </div>
 
         <div className="flex items-center gap-2">
@@ -263,7 +338,7 @@ export const LandingEditorial: React.FC<LandingEditorialProps> = ({
               <div className="mb-2 inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 font-mono text-[10px] tracking-wider text-zinc-300 uppercase">
                 <span className="h-1.5 w-1.5 animate-ping rounded-full bg-lime-300" />
                 <Sparkles className="h-3 w-3 text-lime-300" />
-                60 FPS Â· SCANNING Â· CONTRAST +9.8:1 Â· 1,248 NODES
+                60 FPS · SCANNING · CONTRAST +9.8:1 · 1,248 NODES
               </div>
               <h1 className="font-display text-3xl font-extrabold tracking-tight sm:text-5xl">
                 Dissect broken UI.{' '}
@@ -294,6 +369,15 @@ export const LandingEditorial: React.FC<LandingEditorialProps> = ({
                 >
                   <Zap className="h-3.5 w-3.5 text-amber-400" /> Run 1-Click Live Roast
                 </MagneticButton>
+                <MagneticButton
+                  variant="ghost"
+                  size="md"
+                  className="md:hidden"
+                  onClick={() => setIsAutoPlaying((p) => !p)}
+                >
+                  {isAutoPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+                  {isAutoPlaying ? 'Pause' : 'Play Reel'}
+                </MagneticButton>
               </div>
 
               <div className="flex items-center gap-2 rounded-lg border border-white/10 bg-black/45 px-3 py-2 font-mono text-[10px] text-zinc-300 backdrop-blur-md">
@@ -321,7 +405,7 @@ export const LandingEditorial: React.FC<LandingEditorialProps> = ({
                 <span className="font-semibold">5-LAYER ARCHITECTURAL X-RAY</span>
               </div>
               <div className="flex items-center gap-3 font-mono text-[11px]">
-                <span className="hidden text-zinc-400 sm:inline">CONTRAST +9.8:1 Â· NODES 1,248</span>
+                <span className="hidden text-zinc-400 sm:inline">CONTRAST +9.8:1 · NODES 1,248</span>
                 <span className="text-lime-300">ISOMETRIC Z-SEPARATION ACTIVE</span>
               </div>
             </div>
@@ -447,7 +531,7 @@ export const LandingEditorial: React.FC<LandingEditorialProps> = ({
                   UX Health Radar
                 </span>
                 <span className="font-mono text-[11px] text-lime-300">
-                  31/100 â†’ 96/100
+                  31/100 → 96/100
                 </span>
               </div>
               <EvilUXRadarChart scores={DEMO_SCORES} theme={theme} />
@@ -559,7 +643,7 @@ export const LandingEditorial: React.FC<LandingEditorialProps> = ({
                   {
                     step: '02',
                     title: 'Typography & 8px Spacing Rhythm',
-                    desc: 'Replaces cramped or mismatched font stacks with a balanced 1.25Ã— scale, readable line lengths, and 8px grid padding.',
+                    desc: 'Replaces cramped or mismatched font stacks with a balanced 1.25× scale, readable line lengths, and 8px grid padding.',
                   },
                   {
                     step: '03',
@@ -599,7 +683,7 @@ export const LandingEditorial: React.FC<LandingEditorialProps> = ({
                   <div>
                     <h3 className="font-display text-base font-bold">Screenshot Vision Pipeline</h3>
                     <p className="font-mono text-[10px]" style={{ color: 'var(--text-muted)' }}>
-                      PNG Â· JPG Â· WEBP VISUAL RECONSTRUCTION
+                      PNG · JPG · WEBP VISUAL RECONSTRUCTION
                     </p>
                   </div>
                 </div>
@@ -623,7 +707,7 @@ export const LandingEditorial: React.FC<LandingEditorialProps> = ({
                   {
                     step: '03',
                     title: 'WCAG AAA Contrast & Touch Targets',
-                    desc: 'Enforces crisp foreground-to-background contrast ratios and 44Ã—44px accessible button hit areas.',
+                    desc: 'Enforces crisp foreground-to-background contrast ratios and 44×44px accessible button hit areas.',
                   },
                   {
                     step: '04',
@@ -652,8 +736,8 @@ export const LandingEditorial: React.FC<LandingEditorialProps> = ({
           {/* 4-Tile Concrete Improvement Strip */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              { label: 'CONTRAST LIFT', value: '1.6:1 â†’ 11.4:1', note: 'WCAG AAA legible text' },
-              { label: 'VIEWPORT FIT', value: '390â€“1440px', note: 'Zero horizontal overflow' },
+              { label: 'CONTRAST LIFT', value: '1.6:1 → 11.4:1', note: 'WCAG AAA legible text' },
+              { label: 'VIEWPORT FIT', value: '390–1440px', note: 'Zero horizontal overflow' },
               { label: 'ARCHITECTURE', value: 'Clean HTML5', note: 'Semantic tokens & grid' },
               { label: 'TURNAROUND', value: '< 3s Live', note: 'Instant restyle & refine' },
             ].map((metric) => (
