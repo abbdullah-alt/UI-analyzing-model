@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { StudioThemeConfig } from '../types';
 
 interface ExplodedUIStackProps {
@@ -102,6 +102,71 @@ export const ExplodedUIStack: React.FC<ExplodedUIStackProps> = ({
           willChange: 'transform',
         }}
       >
+        {/* 4 CORNER Z-DEPTH CONNECTOR BEAMS (Visible when exploded) */}
+        {explodeT > 0.15 &&
+          [
+            'top-0 left-0',
+            'top-0 right-0',
+            'bottom-0 left-0',
+            'bottom-0 right-0',
+          ].map((pos, idx) => (
+            <div
+              key={idx}
+              className={`pointer-events-none absolute ${pos} w-[2px]`}
+              style={{
+                height: `${zSpread * 4}px`,
+                opacity: explodeT * 0.72,
+                transformOrigin: 'top center',
+                transform: `translateZ(${-zSpread * 2}px) rotateX(-90deg)`,
+                background:
+                  'linear-gradient(180deg, rgba(168,85,247,0.7), rgba(34,211,238,0.85), rgba(217,249,157,0.85), rgba(251,113,133,0.9))',
+                boxShadow: '0 0 10px rgba(34,211,238,0.45)',
+              }}
+            />
+          ))}
+
+        {/* =============================================================
+            LAYER 1 (BOTTOM): DESIGN TOKENS & 16-THEME ENGINE SUBSTRATE
+            ============================================================= */}
+        <div
+          className="absolute inset-0 rounded-2xl border p-4 shadow-2xl"
+          style={{
+            transform: `translateZ(${-zSpread * 2}px)`,
+            opacity: lerp(0.35, 1, explodeT),
+            borderColor: 'rgba(255,255,255,0.14)',
+            background: 'linear-gradient(145deg, rgba(14,14,18,0.96), rgba(24,24,30,0.92))',
+            boxShadow: '0 30px 70px -20px rgba(0,0,0,0.85)',
+          }}
+        >
+          <div className="flex items-center justify-between font-mono text-[10px] text-zinc-400">
+            <span>L01 // DESIGN TOKEN SUBSTRATE</span>
+            <span style={{ color: theme.orbColors[1] }}>16 PALETTES READY</span>
+          </div>
+          <div className="mt-4 grid grid-cols-8 gap-2">
+            {TOKEN_SWATCHES.map((hex, i) => {
+              const isHighlighted = i === activeSwatchIdx;
+              return (
+                <div
+                  key={hex}
+                  className="flex flex-col items-center gap-1 rounded-lg border bg-black/40 p-2 transition-all duration-300"
+                  style={{
+                    borderColor: isHighlighted ? hex : 'rgba(255,255,255,0.1)',
+                    boxShadow: isHighlighted ? `0 0 14px ${hex}55` : 'none',
+                    transform: isHighlighted ? 'translateY(-2px)' : 'none',
+                  }}
+                >
+                  <span
+                    className="h-4 w-4 rounded-full transition-transform duration-300"
+                    style={{
+                      backgroundColor: hex,
+                      boxShadow: `0 0 10px ${hex}88`,
+                      transform: isHighlighted ? 'scale(1.18)' : 'scale(1)',
+                    }}
+                  />
+                  <span className="font-mono text-[8px] text-zinc-400">{hex.slice(1, 5)}</span>
+                </div>
+              );
+            })}
           </div>
           <div className="mt-4 grid grid-cols-3 gap-2 font-mono text-[9px] text-zinc-500">
             <div className="rounded border border-white/10 bg-black/30 px-2.5 py-1.5">--radius: 12px</div>
@@ -132,7 +197,7 @@ export const ExplodedUIStack: React.FC<ExplodedUIStackProps> = ({
           />
           <div className="mb-2 flex items-center justify-between font-mono text-[10px] text-cyan-300">
             <span>L02 // 12-COL RESPONSIVE GRID</span>
-            <span>390px Â· 768px Â· 1440px</span>
+            <span>390px · 768px · 1440px</span>
           </div>
           <div className="grid h-[84%] grid-cols-12 gap-1.5">
             {Array.from({ length: 12 }).map((_, i) => (
@@ -195,7 +260,7 @@ export const ExplodedUIStack: React.FC<ExplodedUIStackProps> = ({
               <div className="my-auto grid grid-cols-12 items-center gap-4">
                 <div className="col-span-7">
                   <span className="inline-block rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2 py-0.5 font-mono text-[9px] text-emerald-300">
-                    WCAG AAA Â· 11.4:1 CONTRAST
+                    WCAG AAA · 11.4:1 CONTRAST
                   </span>
                   <h3 className="mt-2 font-display text-lg font-bold leading-tight text-white">
                     Ship interfaces with zero layout debt.
@@ -249,6 +314,21 @@ export const ExplodedUIStack: React.FC<ExplodedUIStackProps> = ({
               </div>
             </div>
 
+            {/* Synthetic Showcase Cursor in Stage 4 */}
+            {finalLockT > 0.4 && (
+              <div className="animate-demo-cursor pointer-events-none absolute top-0 left-0 z-20">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M5 3L19 12L12 14L9 21L5 3Z"
+                    fill="#d9f99d"
+                    stroke="#09090b"
+                    strokeWidth="1.8"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </div>
+            )}
+
             {/* BROKEN ORIGINAL LAYER (Clipped by live scan beam!) */}
             <div
               className="absolute inset-0 bg-[#f6f6f6] p-5 text-[#c8c8c8]"
@@ -257,7 +337,7 @@ export const ExplodedUIStack: React.FC<ExplodedUIStackProps> = ({
               }}
             >
               <div className="mb-2 border-2 border-dashed border-rose-500 bg-yellow-200 px-2 py-1 font-mono text-[10px] font-bold text-red-700">
-                *** SIGN UP NOW 2008 â€” FIXED WIDTH 1400PX ***
+                *** SIGN UP NOW 2008 — FIXED WIDTH 1400PX ***
               </div>
               <div className="text-base font-light text-[#d4d4d4] underline">
                 Subtle Cloud Registration Form
@@ -303,16 +383,16 @@ export const ExplodedUIStack: React.FC<ExplodedUIStackProps> = ({
         >
           <div className="flex items-center justify-between font-mono text-[10px] text-lime-300">
             <span>L04 // TYPOGRAPHY &amp; HIERARCHY</span>
-            <span>SCALE 1.25Ã— Â· 8PX BASELINE</span>
+            <span>SCALE 1.25× · 8PX BASELINE</span>
           </div>
           <div className="mt-7 grid grid-cols-12 gap-3">
             <div className="col-span-7 space-y-2">
               <div className="flex items-center justify-between rounded border border-dashed border-lime-300/60 px-2 py-1 font-mono text-[9px] text-lime-200">
-                <span>H1 Â· 32px / 1.08 Â· Weight 700</span>
+                <span>H1 · 32px / 1.08 · Weight 700</span>
                 <span className="h-2.5 w-1 animate-pulse bg-lime-300" />
               </div>
               <div className="rounded border border-dashed border-lime-300/35 px-2 py-2 font-mono text-[9px] text-lime-200/75">
-                Body Â· 15px / 1.6 Â· Max 62ch
+                Body · 15px / 1.6 · Max 62ch
               </div>
             </div>
             <div className="col-span-5 rounded border border-dashed border-amber-300/50 p-2 font-mono text-[9px] text-amber-200">
@@ -320,7 +400,7 @@ export const ExplodedUIStack: React.FC<ExplodedUIStackProps> = ({
                 <span>CTA Tap Target</span>
                 <span className="h-1.5 w-1.5 animate-ping rounded-full bg-amber-300" />
               </div>
-              44Ã—44px PASS
+              44×44px PASS
             </div>
           </div>
         </div>
@@ -340,7 +420,7 @@ export const ExplodedUIStack: React.FC<ExplodedUIStackProps> = ({
           <div className="flex items-center justify-between font-mono text-[10px] text-rose-300">
             <span>L05 // AI CRITIQUE &amp; WCAG TELEMETRY</span>
             <span className="rounded bg-rose-500/20 px-1.5 py-0.5 text-rose-200">
-              4 CRITICAL â†’ FIXED
+              4 CRITICAL → FIXED
             </span>
           </div>
 
@@ -350,14 +430,14 @@ export const ExplodedUIStack: React.FC<ExplodedUIStackProps> = ({
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-400 opacity-75" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-rose-400" />
               </span>
-              Line 14: Contrast 1.6:1 â†’ 11.4:1
+              Line 14: Contrast 1.6:1 → 11.4:1
             </div>
             <div className="inline-flex items-center gap-2 rounded-lg border border-emerald-400/50 bg-[#091712]/90 px-2.5 py-1.5 font-mono text-[9px] text-emerald-200 shadow-lg">
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
               </span>
-              Flex/Grid Overflow â†’ Fixed
+              Flex/Grid Overflow → Fixed
             </div>
           </div>
         </div>
@@ -365,4 +445,3 @@ export const ExplodedUIStack: React.FC<ExplodedUIStackProps> = ({
     </div>
   );
 };
-
